@@ -35,6 +35,7 @@ define WifiFirmware
 
   define Package/$(PKG_NAME)$(1)/config
   $(call Package/$(PKG_NAME)/override_source_path,$(PKG_NAME)$(1))
+  $(call Package/$(PKG_NAME)/override_version,$(PKG_NAME)$(1),$(PKG_SUPPORTED_VERSION))
   endef
 
   define Package/$(PKG_NAME)$(1)/install
