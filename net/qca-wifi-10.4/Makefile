@@ -120,7 +120,6 @@ define KernelPackage/$(PKG_NAME)/Default
 	  @(!(PACKAGE_kmod-ath&&PACKAGE_kmod-mac80211))
   FILES:= $(strip $(QCAWLAN_MODULE_LIST))
   AUTOLOAD:=$(call AutoLoad,33,$(notdir $(basename $(strip $(QCAWLAN_MODULE_LIST)))))
-  PROVIDES:=kmod-qca-wifi
   MENU:=1
 endef
 
