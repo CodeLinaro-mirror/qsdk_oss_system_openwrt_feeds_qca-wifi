@@ -738,8 +738,8 @@ enable_qcawifi() {
 		config_get chbwmode "$vif" chbwmode
 		[ -n "$chbwmode" ] && iwpriv "$ifname" chbwmode "$chbwmode"
 
-		config_get ldpc "$vif" ldpc 0
-		iwpriv "$ifname" ldpc "$ldpc"
+		config_get ldpc "$vif" ldpc
+		[ -n "$ldpc" ] && iwpriv "$ifname" ldpc "$ldpc"
 
 		config_get rx_stbc "$vif" rx_stbc
 		[ -n "$rx_stbc" ] && iwpriv "$ifname" rx_stbc "$rx_stbc"
