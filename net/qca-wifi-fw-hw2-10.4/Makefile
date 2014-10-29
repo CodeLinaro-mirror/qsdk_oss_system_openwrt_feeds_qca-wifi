@@ -53,5 +53,5 @@ Build/Prepare=true
 Build/Compile=true
 
 $(eval $(call WifiFirmware,-asic,-AR900B_hw_2,AR900B/hw.2))
-$(eval $(call WifiFirmware,-emu,-AR900B_fpga_2_M2M,AR900B/fpga.2/M2M))
-$(eval $(call WifiFirmware,-emu,-AR900B_fpga_2_BB,AR900B/fpga.2/BB))
+$(eval $(call WifiFirmware,-emu_m2m,-AR900B_fpga_2_M2M,AR900B/fpga.2/M2M))
+$(eval $(call WifiFirmware,-emu_bb,-AR900B_fpga_2_BB,AR900B/fpga.2/BB))
