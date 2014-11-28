@@ -102,8 +102,8 @@ endif
 
 
 define Package/$(PKG_NAME)/config
-$(call Package/$(PKG_NAME)/override_source_path,$(PKG))
-$(call Package/$(PKG_NAME)/override_version,$(PKG),$(PKG_SUPPORTED_VERSION))
+$(call Package/$(PKG_NAME)/override_source_path,$(PKG_NAME))
+$(call Package/$(PKG_NAME)/override_version,$(PKG_NAME),$(PKG_SUPPORTED_VERSION))
 endef
 
 define Build/Configure
