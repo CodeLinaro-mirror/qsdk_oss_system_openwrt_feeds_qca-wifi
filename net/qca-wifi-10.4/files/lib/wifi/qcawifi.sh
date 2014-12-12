@@ -502,6 +502,8 @@ enable_qcawifi() {
 			*ac:HT40-) hwmode=11ACVHT40MINUS;;
 			*ac:HT40) hwmode=11ACVHT40;;
 			*ac:HT80) hwmode=11ACVHT80;;
+			*ac:HT160) hwmode=11ACVHT160;;
+			*ac:HT80_80) hwmode=11ACVHT80_80;;
 			*ac:*) hwmode=11ACVHT80;;
 			*b:*) hwmode=11B;;
 			*bg:*) hwmode=11G;;
@@ -511,6 +513,9 @@ enable_qcawifi() {
 		esac
 		iwpriv "$ifname" mode "$hwmode"
 		[ $pureg -gt 0 ] && iwpriv "$ifname" pureg "$pureg"
+
+		config_get cfreq2 "$vif" cfreq2
+		[ -n "$cfreq2" -a "$htmode" = "HT80_80" ] && iwpriv "$ifname" cfreq2 "$cfreq2"
 
 		config_get puren "$vif" puren
 		[ -n "$puren" ] && iwpriv "$ifname" puren "$puren"
