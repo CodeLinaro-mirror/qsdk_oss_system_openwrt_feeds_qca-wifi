@@ -437,6 +437,11 @@ hostapd_set_bss_options() {
 		}
 		config_list_foreach "$vif" nai_realm add_nai_realm
 
+		add_hs20_icon() {
+			append "$var" "hs20_icon=${1}" "$N"
+		}
+		config_list_foreach "$vif" hs20_icon add_hs20_icon
+
 		config_get osu_ssid "$vif" osu_ssid
 		[ -n "$osu_ssid" ] && append "$var" "osu_ssid=$osu_ssid"
 
