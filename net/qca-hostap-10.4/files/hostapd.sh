@@ -445,8 +445,10 @@ hostapd_set_bss_options() {
 		config_get osu_ssid "$vif" osu_ssid
 		[ -n "$osu_ssid" ] && append "$var" "osu_ssid=$osu_ssid"
 
-		config_get osu_server_uri "$vif" osu_server_uri
-		[ -n "$osu_server_uri" ] && append "$var" "osu_server_uri=$osu_server_uri"
+		add_osu_server_uri() {
+			[ -n "${1}" ] && append "$var" "osu_server_uri=${1}" "$N"
+		}
+		config_list_foreach "$vif" osu_server_uri add_osu_server_uri
 
 		add_osu_friendly_name() {
 			append "$var" "osu_friendly_name=${1}" "$N"
@@ -468,9 +470,6 @@ hostapd_set_bss_options() {
 			append "$var" "osu_service_desc=${1}" "$N"
 		}
 		config_list_foreach "$vif" osu_service_desc add_osu_service_desc
-
-		config_get osu_server_uri "$vif" osu_server_uri
-		[ -n "$osu_server_uri" ] && append "$var" "osu_server_uri=$osu_server_uri"
 
 	fi
 
