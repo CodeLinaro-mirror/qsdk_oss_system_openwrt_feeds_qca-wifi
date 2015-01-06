@@ -473,6 +473,9 @@ hostapd_set_bss_options() {
 
 	fi
 
+	config_get osen "$vif" osen
+	[ -n "$osen" ] && append "$var" "osen=$osen" "$N"
+
 	if [ "$ieee80211r" -gt 0 ]
 	then
 
