@@ -192,7 +192,7 @@ disable_qcawifi() {
 	local device="$1"
 	local parent
 
-	find_qcawifi_phy "$device" || return 0
+	find_qcawifi_phy "$device" || return 1
 	config_get phy "$device" phy
 
 	set_wifi_down "$device"
@@ -223,7 +223,7 @@ enable_qcawifi() {
 
 	load_qcawifi
 
-	find_qcawifi_phy "$device" || return 0
+	find_qcawifi_phy "$device" || return 1
 	config_get phy "$device" phy
 
 	# If the country parameter is number (either hex or decimal), we
@@ -1233,7 +1233,7 @@ check_qcawifi_device() {
 	[ ${1%[0-9]} = "wifi" ] && config_set "$1" phy "$1"
 	config_get phy "$1" phy
 	[ -z "$phy" ] && {
-		find_qcawifi_phy "$1" >/dev/null || return 0
+		find_qcawifi_phy "$1" >/dev/null || return 1
 		config_get phy "$1" phy
 	}
 	[ "$phy" = "$dev" ] && found=1
