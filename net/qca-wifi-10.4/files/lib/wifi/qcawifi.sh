@@ -163,13 +163,23 @@ load_qcawifi() {
 	for mod in $(cat /etc/modules.d/33-qca-wifi*); do
 
 		case ${mod} in
-			umac) [ -d /sys/module/${mod} ] || insmod ${mod} ${umac_args};;
-			*) [ -d /sys/module/${mod} ] || insmod ${mod};;
+			umac) [ -d /sys/module/${mod} ] || { \
+				insmod ${mod} ${umac_args} || { \
+					unload_qcawifi
+					return 1
+				}
+			};;
+
+			*) [ -d /sys/module/${mod} ] || { \
+				insmod ${mod} || { \
+					unload_qcawifi
+					return 1
+				}
+			};;
 
 		esac
 	done
 }
-
 
 unload_qcawifi() {
 	for mod in $(cat /etc/modules.d/33-qca-wifi* | sed '1!G;h;$!d'); do
