@@ -22,6 +22,13 @@ PKG_BUILD_DIR:=$(KERNEL_BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)-$(BUILD_VARIANT)/$
 include $(INCLUDE_DIR)/package-version-override.mk
 include $(INCLUDE_DIR)/package.mk
 
+FW_hw1_asic:=PACKAGE_qca-wifi-fw-hw1-10.4-asic
+FW_hw2_asic:=PACKAGE_qca-wifi-fw-hw2-10.4-asic
+FW_hw2_emu_bb:=PACKAGE_qca-wifi-fw-hw2-10.4-emu_bb
+FW_hw2_emu_m2m:=PACKAGE_qca-wifi-fw-hw2-10.4-emu_m2m
+
+FW_10_4:=$(FW_hw1_asic)||$(FW_hw2_asic)||$(FW_hw2_emu_bb)||$(FW_hw2_emu_m2m)
+
 # These two functions are used to define options based on WLAN config
 if_opt_set=       $(if $(filter $(1)=1,$(QCAWLAN_MAKEOPTS)),$(2),)
 if_opt_clear=     $(if $(filter $(1)=0,$(QCAWLAN_MAKEOPTS)),$(2),)
@@ -111,9 +118,8 @@ define KernelPackage/$(PKG_NAME)/Default
   URL:=http://www.qca.qualcomm.com
   MAINTAINER:=Qualcomm Atheros
   TITLE:=QCA Wireless LAN Driver
-  DEPENDS:=@(PACKAGE_qca-wifi-fw-hw1-10.4-asic||PACKAGE_qca-wifi-fw-hw2-10.4-asic||PACKAGE_qca-wifi-fw-hw2-10.4-emu_bb||PACKAGE_qca-wifi-fw-hw2-10.4-emu_m2m) \
-	  +libgcc +libc +wireless-tools +librt \
-	  @(!(PACKAGE_kmod-ath&&PACKAGE_kmod-mac80211))
+  DEPENDS:=+libgcc +libc +wireless-tools +librt \
+	  @$(FW_10_4) @(!(PACKAGE_kmod-ath&&PACKAGE_kmod-mac80211))
   FILES:= $(strip $(QCAWLAN_MODULE_LIST))
   AUTOLOAD:=$(call AutoLoad,33,$(notdir $(basename $(strip $(QCAWLAN_MODULE_LIST)))))
   MENU:=1
