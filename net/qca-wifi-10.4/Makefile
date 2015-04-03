@@ -220,9 +220,9 @@ define qca-wifi_update_patches_version
 endef
 
 PKG_CMN_NAME:=fw-common
-PKG_CMN_VERSION:=CNSS.BL.1.1.1-00018-S-1
+PKG_CMN_VERSION:=CNSS.BL.3.0-00076-S-1
 PKG_FW_CMN:=qca-wifi-fw-src-component-cmn-$(PKG_CMN_VERSION).tgz
-PKG_FW_SOURCE_URL:=http://tritium.qca.qualcomm.com/software/NBU/CNSS.BL.1.1.1/$(PKG_CMN_VERSION)/src
+PKG_FW_SOURCE_URL:=http://tritium.qca.qualcomm.com/software/NBU/CNSS.BL.3.0/$(PKG_CMN_VERSION)/src
 
 define Download/fw-common
   FILE:=$(PKG_FW_CMN)
