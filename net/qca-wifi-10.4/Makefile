@@ -22,13 +22,13 @@ PKG_BUILD_DIR:=$(KERNEL_BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)-$(BUILD_VARIANT)/$
 include $(INCLUDE_DIR)/package-version-override.mk
 include $(INCLUDE_DIR)/package.mk
 
-FW_hw1_asic:=PACKAGE_qca-wifi-fw-hw1-10.4-asic
 FW_hw2_asic:=PACKAGE_qca-wifi-fw-hw2-10.4-asic
-FW_hw2_emu_bb:=PACKAGE_qca-wifi-fw-hw2-10.4-emu_bb
-FW_hw2_emu_m2m:=PACKAGE_qca-wifi-fw-hw2-10.4-emu_m2m
 FW_hw3_asic:=PACKAGE_qca-wifi-fw-hw3-10.4-asic
+FW_hw4_asic:=PACKAGE_qca-wifi-fw-hw4-10.4-asic
+FW_hw4_emu_bb:=PACKAGE_qca-wifi-fw-hw4-10.4-emu_bb
+FW_hw4_emu_m2m:=PACKAGE_qca-wifi-fw-hw4-10.4-emu_m2m
 
-FW_10_4:=$(FW_hw1_asic)||$(FW_hw2_asic)||$(FW_hw2_emu_bb)||$(FW_hw2_emu_m2m)||$(FW_hw3_asic)
+FW_10_4:=$(FW_hw2_asic)||$(FW_hw3_asic)||$(FW_hw4_emu_bb)||$(FW_hw4_emu_m2m)||$(FW_hw4_asic)
 
 # These two functions are used to define options based on WLAN config
 if_opt_set=       $(if $(filter $(1)=1,$(QCAWLAN_MAKEOPTS)),$(2),)
