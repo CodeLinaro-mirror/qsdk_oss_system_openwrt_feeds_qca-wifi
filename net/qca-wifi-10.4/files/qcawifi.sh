@@ -474,8 +474,8 @@ enable_qcawifi() {
         config_get acs_txpwr_opt "$device" acs_txpwr_opt
         [ -n "$acs_txpwr_opt" ] && iwpriv "$phy" acs_tcpwr_opt "${acs_txpwr_opt}"
 
-    config_get obss_long_slot "$device" obss_long_slot
-    [ -n "$obss_long_slot" ] && iwpriv "$phy" obss_long_slot "${obss_long_slot}"
+	config_get obss_long_slot "$device" obss_long_slot
+	[ -n "$obss_long_slot" ] && iwpriv "$phy" obss_long_slot "${obss_long_slot}"
 
 	for vif in $vifs; do
 		local start_hostapd= vif_txpower= nosbeacon= wlanaddr=""
