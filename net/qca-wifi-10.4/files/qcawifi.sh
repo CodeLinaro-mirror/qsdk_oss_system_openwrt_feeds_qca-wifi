@@ -163,6 +163,9 @@ load_qcawifi() {
 	config_get otp_mod_param qcawifi otp_mod_param
 	[ -n "$otp_mod_param" ] && append umac_args "otp_mod_param=$otp_mod_param"
 
+	config_get max_active_peers qcawifi max_active_peers
+	[ -n "$max_active_peers" ] && append umac_args "max_active_peers=$max_active_peers"
+
 	for mod in $(cat /etc/modules.d/33-qca-wifi*); do
 
 		case ${mod} in
