@@ -344,3 +344,23 @@ define KernelPackage/$(PKG_NAME)-perf/install
 $(call KernelPackage/$(PKG_NAME)/install/Default,$(1))
 endef
 $(eval $(call KernelPackage,$(PKG_NAME)-perf))
+
+# Dakota variant
+define KernelPackage/$(PKG_NAME)-dakota-perf
+$(call KernelPackage/$(PKG_NAME)/Default)
+  VARIANT:=dakota-perf
+  DEPENDS+=@TARGET_ipq806x +TARGET_ipq806x:kmod-qca-nss-drv
+endef
+
+define KernelPackage/$(PKG_NAME)-dakota-perf/Description
+$(call define KernelPackage/$(PKG_NAME)/Description/Default)
+endef
+
+define KernelPackage/$(PKG_NAME)-dakota-perf/config
+$(call KernelPackage/$(PKG_NAME)/config/Default,-dakota-perf)
+endef
+
+define KernelPackage/$(PKG_NAME)-dakota-perf/install
+$(call KernelPackage/$(PKG_NAME)/install/Default,$(1))
+endef
+$(eval $(call KernelPackage,$(PKG_NAME)-dakota-perf))
