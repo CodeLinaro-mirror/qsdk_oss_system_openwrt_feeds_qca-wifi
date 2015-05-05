@@ -222,18 +222,11 @@ define qca-wifi_update_patches_version
 		ln -s patches-$(PKG_BRANCH) patches
 endef
 
-PKG_CMN_VERSION:=CNSS.BL.3.0-00088-S-1
-PKG_FW_CMN:=qca-wifi-fw-src-component-cmn-$(PKG_CMN_VERSION).tgz
-PKG_HALPHY_SOURCE:=qca-wifi-fw-src-component-halphy_tools-$(PKG_CMN_VERSION).tgz
-
-
 FWINCLUDES:= $(PKG_BUILD_DIR)/fwcommon
 FWPROTOCOL_SUPPORT:=$(PKG_BUILD_DIR)/fwprotocol/support
 FWPROTOCOL_TOOLS:=$(PKG_BUILD_DIR)/fwprotocol/tools
 define Build/Compile
 	@echo $(TOPDIR)
-	$(TAR) xzvf $(TOPDIR)/dl/$(PKG_FW_CMN) -C $(TOPDIR)/dl
-	$(TAR) xzvf $(TOPDIR)/dl/$(PKG_HALPHY_SOURCE) -C $(TOPDIR)/dl
 	mkdir -p  $(PKG_BUILD_DIR)/fwcommon
 	mkdir -p  $(PKG_BUILD_DIR)/halphy_tools
 	$(CP) $(TOPDIR)/dl/include/* $(PKG_BUILD_DIR)/fwcommon
