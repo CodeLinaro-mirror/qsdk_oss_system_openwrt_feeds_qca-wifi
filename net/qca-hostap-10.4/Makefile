@@ -71,7 +71,7 @@ endef
 define Package/qca-wpa-supplicant-10.4-macsec
   $(call Package/qca-wpa-supplicant-10.4)
   TITLE:=WPA Supplicant (MACSEC)
-  DEPENDS+=+TARGET_ipq806x:kmod-qca-nss-macsec
+  DEPENDS+= @TARGET_ipq806x +DEFAULT_kmod-qca-nss-macsec:kmod-qca-nss-macsec
   VARIANT:=supplicant-macsec
 endef
 
