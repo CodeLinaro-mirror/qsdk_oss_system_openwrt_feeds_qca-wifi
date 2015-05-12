@@ -344,6 +344,7 @@ define KernelPackage/$(PKG_NAME)-dakota-perf
 $(call KernelPackage/$(PKG_NAME)/Default)
   VARIANT:=dakota-perf
   DEPENDS+=@TARGET_ipq806x +TARGET_ipq806x:kmod-qca-nss-drv
+  PKG_BUILD_DEPENDS+=qca-wifi-fw-hw5-10.4-asic
 endef
 
 define KernelPackage/$(PKG_NAME)-dakota-perf/Description
