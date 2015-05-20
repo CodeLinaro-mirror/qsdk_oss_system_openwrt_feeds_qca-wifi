@@ -284,6 +284,7 @@ define KernelPackage/$(PKG_NAME)-akronite-perf
 $(call KernelPackage/$(PKG_NAME)/Default)
   VARIANT:=akronite-perf
   DEPENDS+=@TARGET_ipq806x +TARGET_ipq806x:kmod-qca-nss-drv
+  PKG_BUILD_DEPENDS+=qca-wifi-fw-hw4-10.4-asic
 endef
 
 define KernelPackage/$(PKG_NAME)-akronite-perf/Description
