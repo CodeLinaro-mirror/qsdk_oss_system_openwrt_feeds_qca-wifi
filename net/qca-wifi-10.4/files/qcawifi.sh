@@ -75,7 +75,7 @@ scan_qcawifi() {
 		[ $ifidx -gt 0 ] && vifname="ath${radioidx}$ifidx" || vifname="ath${radioidx}"
 
 		config_set "$vif" ifname $vifname
-		
+
 		config_get mode "$vif" mode
 		case "$mode" in
 			adhoc|sta|ap|monitor|wrap|ap_monitor)
@@ -168,6 +168,9 @@ load_qcawifi() {
 
 	config_get enable_smart_antenna qcawifi enable_smart_antenna
 	[ -n "$enable_smart_antenna" ] && append umac_args "enable_smart_antenna=$enable_smart_antenna"
+
+	config_get nss_wifi_olcfg qcawifi nss_wifi_olcfg
+	[ -n "$nss_wifi_olcfg" ] && append umac_args "nss_wifi_olcfg=$nss_wifi_olcfg"
 
 	for mod in $(cat /etc/modules.d/33-qca-wifi*); do
 
@@ -554,7 +557,7 @@ enable_qcawifi() {
 		config_get puren "$vif" puren
 		[ -n "$puren" ] && iwpriv "$ifname" puren "$puren"
 
-		iwconfig "$ifname" channel "$channel" >/dev/null 2>/dev/null 
+		iwconfig "$ifname" channel "$channel" >/dev/null 2>/dev/null
 
 		config_get_bool hidden "$vif" hidden 0
 		iwpriv "$ifname" hide_ssid "$hidden"
@@ -623,7 +626,7 @@ enable_qcawifi() {
 		case "$mode" in
 			sta|adhoc)
 				config_get addr "$vif" bssid
-				[ -z "$addr" ] || { 
+				[ -z "$addr" ] || {
 					iwconfig "$ifname" ap "$addr"
 				}
 			;;
