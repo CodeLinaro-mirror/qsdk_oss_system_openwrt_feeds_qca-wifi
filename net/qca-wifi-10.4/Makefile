@@ -203,7 +203,7 @@ endef
 ################# BUILD/INSTALL RULES ###################
 #########################################################
 
-QCAWLAN_TOOL_LIST:= 80211stats athstats athstatsclr apstats pktlogconf pktlogdump wifitool wlanconfig thermaltool
+QCAWLAN_TOOL_LIST:= 80211stats athstats athstatsclr apstats pktlogconf pktlogdump wifitool wlanconfig thermaltool wps_enhc
 QCAWLAN_TOOL_LIST+= $(call if_opt_set, ATH_SUPPORT_DFS, radartool)
 QCAWLAN_TOOL_LIST+= $(call if_opt_set, ATH_SUPPORT_SPECTRAL, spectraltool)
 QCAWLAN_TOOL_LIST+= $(call if_opt_set, ASSOC_DENIAL_NOTIFY, assocdenialnotify)
