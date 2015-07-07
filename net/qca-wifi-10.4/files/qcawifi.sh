@@ -114,6 +114,7 @@ scan_qcawifi() {
 
 load_qcawifi() {
 	local umac_args
+	local adf_args
 
 	config_get_bool testmode qcawifi testmode
 	[ -n "$testmode" ] && append umac_args "testmode=$testmode"
@@ -172,6 +173,9 @@ load_qcawifi() {
 	config_get nss_wifi_olcfg qcawifi nss_wifi_olcfg
 	[ -n "$nss_wifi_olcfg" ] && append umac_args "nss_wifi_olcfg=$nss_wifi_olcfg"
 
+	config_get prealloc_disabled qcawifi prealloc_disabled
+	[ -n "$prealloc_disabled" ] && append adf_args "prealloc_disabled=$prealloc_disabled"
+
 	for mod in $(cat /etc/modules.d/33-qca-wifi*); do
 
 		case ${mod} in
@@ -184,6 +188,13 @@ load_qcawifi() {
 				fi
 
 				insmod ${mod} ${umac_args} || { \
+					unload_qcawifi
+					return 1
+				}
+			};;
+
+			adf) [ -d /sys/module/${mod} ] || { \
+				insmod ${mod} ${adf_args} || { \
 					unload_qcawifi
 					return 1
 				}
