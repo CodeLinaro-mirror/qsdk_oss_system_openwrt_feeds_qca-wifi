@@ -181,12 +181,6 @@ load_qcawifi() {
 		case ${mod} in
 			umac) [ -d /sys/module/${mod} ] || { \
 
-				# Read the caldata to before loading umac
-				if [ -f "/lib/read_caldata_to_fs.sh" ]; then
-					. /lib/read_caldata_to_fs.sh
-					read_caldata_to_filesystem
-				fi
-
 				insmod ${mod} ${umac_args} || { \
 					unload_qcawifi
 					return 1
