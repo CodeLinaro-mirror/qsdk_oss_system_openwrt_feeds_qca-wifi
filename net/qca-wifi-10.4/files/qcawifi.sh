@@ -1225,6 +1225,39 @@ enable_qcawifi() {
 	fi
 }
 
+setup_wps_enhc() {
+	local device=$1
+	local wps_enhc_cfg=
+
+	config_get_bool wps_pbc_try_sta_always "$device" wps_pbc_try_sta_always 0
+	config_get_bool wps_pbc_skip_ap_if_sta_disconnected "$device" wps_pbc_skip_ap_if_sta_disconnected 0
+	config_get_bool wps_pbc_overwrite_ap_settings "$device" wps_pbc_overwrite_ap_settings 0
+	[ $wps_pbc_try_sta_always -ne 0 ] && \
+			append wps_enhc_cfg "$device:try_sta_always" "$N"
+	[ $wps_pbc_skip_ap_if_sta_disconnected -ne 0 ] && \
+			append wps_enhc_cfg "$device:skip_ap_if_sta_disconnected" "$N"
+	[ $wps_pbc_overwrite_ap_settings -ne 0 ] && \
+			append wps_enhc_cfg "$device:overwrite_ap_settings" "$N"
+
+	config_get vifs $device vifs
+
+	for vif in $vifs; do
+		config_get ifname "$vif" ifname
+
+		config_get_bool wps_pbc_enable "$vif" wps_pbc_enable 0
+		config_get wps_pbc_start_time "$vif" wps_pbc_start_time
+		config_get wps_pbc_duration "$vif" wps_pbc_duration
+		if [ $wps_pbc_enable -ne 0 ]; then
+			[ -n "$wps_pbc_start_time" -a -n "$wps_pbc_duration" ] && \
+					append wps_enhc_cfg "$ifname:$wps_pbc_start_time:$wps_pbc_duration:$device" "$N"
+		fi
+	done
+
+	cat >> /var/run/wifi-wps-enhc-extn.conf <<EOF
+$wps_enhc_cfg
+EOF
+}
+
 qcawifi_start_hostapd_cli() {
 	local device=$1
 	local ifidx=0
@@ -1274,6 +1307,9 @@ pre_qcawifi() {
 			eval "type wpc_teardown" >/dev/null 2>&1 && wpc_teardown
 			[ ! -f /etc/init.d/lbd ] || /etc/init.d/lbd stop
 			[ ! -f /etc/init.d/ssid_steering ] || /etc/init.d/ssid_steering stop
+
+			rm -f /var/run/wifi-wps-enhc-extn.conf
+			[ -r /var/run/wifi-wps-enhc-extn.pid ] && kill "$(cat "/var/run/wifi-wps-enhc-extn.pid")"
 		;;
 	esac
 }
@@ -1314,6 +1350,12 @@ post_qcawifi() {
 			# enabled
 			[ ! -f /etc/init.d/lbd ] || /etc/init.d/lbd start
 			[ ! -f /etc/init.d/ssid_steering ] || /etc/init.d/ssid_steering start
+
+			config_get_bool wps_pbc_extender_enhance qcawifi wps_pbc_extender_enhance 0
+			[ ${wps_pbc_extender_enhance} -ne 0 ] && { \
+				rm -f /var/run/wifi-wps-enhc-extn.conf
+				config_foreach setup_wps_enhc wifi-device
+			}
 		;;
 	esac
 }
