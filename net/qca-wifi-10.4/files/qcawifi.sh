@@ -59,7 +59,7 @@ find_qcawifi_phy() {
 scan_qcawifi() {
 	local device="$1"
 	local wds
-	local adhoc sta ap monitor ap_monitor disabled
+	local adhoc sta ap monitor ap_monitor ap_smart_monitor disabled
 
 	[ ${device%[0-9]} = "wifi" ] && config_set "$device" phy "$device"
 
@@ -78,7 +78,7 @@ scan_qcawifi() {
 
 		config_get mode "$vif" mode
 		case "$mode" in
-			adhoc|sta|ap|monitor|wrap|ap_monitor)
+			adhoc|sta|ap|monitor|wrap|ap_monitor|ap_smart_monitor)
 				append "$mode" "$vif"
 			;;
 			wds)
@@ -108,7 +108,7 @@ scan_qcawifi() {
 		*) echo "$device: Invalid mode combination in config"; return 1;;
 	esac
 
-	config_set "$device" vifs "${ap:+$ap }${ap_monitor:+$ap_monitor }${wrap:+$wrap }${sta:+$sta }${adhoc:+$adhoc }${wds:+$wds }${monitor:+$monitor}"
+	config_set "$device" vifs "${ap:+$ap }${ap_monitor:+$ap_monitor }${ap_smart_monitor:+$ap_smart_monitor }${wrap:+$wrap }${sta:+$sta }${adhoc:+$adhoc }${wds:+$wds }${monitor:+$monitor}"
 }
 
 
@@ -509,6 +509,7 @@ enable_qcawifi() {
 		wlanmode=$mode
 
 		[ "$wlanmode" = "ap_monitor" ] && wlanmode="specialvap"
+		[ "$wlanmode" = "ap_smart_monitor" ] && wlanmode="smart_monitor"
 
 		case "$mode" in
 			sta)
@@ -1091,6 +1092,9 @@ enable_qcawifi() {
 		config_get set_monrxfilter "$vif" set_monrxfilter
 		[ -n "$set_monrxfilter" ] && iwpriv "$ifname" set_monrxfilter "${set_monrxfilter}"
 
+		config_get rxfilterinvalid "$vif" rxfilterinvalid
+		[ -n "$rxfilterinvalid" ] && iwpriv "$ifname" rxfilterinvalid "${rxfilterinvalid}"
+
 		config_get athnewind "$vif" athnewind
 		[ -n "$athnewind" ] && iwpriv "$ifname" athnewind "$athnewind"
 
@@ -1109,7 +1113,7 @@ enable_qcawifi() {
 		}
 
 		case "$mode" in
-			ap|wrap|ap_monitor)
+			ap|wrap|ap_monitor|ap_smart_monitor)
 
 
 				iwpriv "$ifname" ap_bridge "$((isolate^1))"
