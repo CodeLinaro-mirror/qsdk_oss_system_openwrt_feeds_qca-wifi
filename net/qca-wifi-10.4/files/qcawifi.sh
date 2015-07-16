@@ -1334,7 +1334,7 @@ post_qcawifi() {
 
 	case "${action}" in
 		enable)
-			local icm_enable qwrap_enable iso=""
+			local icm_enable qwrap_enable
 
 			# Run a single hostapd instance for all the radio's
 			# Enables WPS VAP TIE feature
