@@ -1184,6 +1184,7 @@ enable_qcawifi() {
 			start_net "$ifname" "$net_cfg"
 		}
 
+		ifconfig "$ifname" up
 		set_wifi_up "$vif" "$ifname"
 
 		config_get set11NRates "$vif" set11NRates
