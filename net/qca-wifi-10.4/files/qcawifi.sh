@@ -247,9 +247,6 @@ disable_qcawifi() {
 		}
 	done
 
-	nrvaps=$(find /sys/class/net/ -name 'ath*'|wc -l)
-	[ ${nrvaps} -gt 0 ] || unload_qcawifi
-
 	return 0
 }
 
