@@ -205,13 +205,6 @@ load_qcawifi() {
 	done
 }
 
-unload_qcawifi() {
-
-        for mod in $(cat /etc/modules.d/33-qca-wifi* | sed '1!G;h;$!d'); do
-            [ -d /sys/module/${mod} ] && rmmod ${mod}
-        done
-}
-
 disable_qcawifi() {
 	local device="$1"
 	local parent
@@ -237,6 +230,15 @@ disable_qcawifi() {
 	done
 
 	return 0
+}
+
+unload_qcawifi() {
+
+	config_foreach disable_qcawifi wifi-device
+
+        for mod in $(cat /etc/modules.d/33-qca-wifi* | sed '1!G;h;$!d'); do
+            [ -d /sys/module/${mod} ] && rmmod ${mod}
+        done
 }
 
 enable_qcawifi() {
