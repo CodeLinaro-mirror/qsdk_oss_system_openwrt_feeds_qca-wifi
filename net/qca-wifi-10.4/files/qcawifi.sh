@@ -562,7 +562,11 @@ enable_qcawifi() {
 			*ac:HT80) hwmode=11ACVHT80;;
 			*ac:HT160) hwmode=11ACVHT160;;
 			*ac:HT80_80) hwmode=11ACVHT80_80;;
-			*ac:*) hwmode=11ACVHT80;;
+                        *ac:*) hwmode=11ACVHT80
+			       if [ -f /sys/class/net/$device/5g_maxchwidth ]; then
+			           maxchwidth="$(cat /sys/class/net/$device/5g_maxchwidth)"
+				   [ -n "$maxchwidth" ] && hwmode=11ACVHT$maxchwidth
+			       fi;;
 			*b:*) hwmode=11B;;
 			*bg:*) hwmode=11G;;
 			*g:*) hwmode=11G; pureg=1;;
