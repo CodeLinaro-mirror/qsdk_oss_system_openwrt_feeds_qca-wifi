@@ -253,11 +253,14 @@ enable_qcawifi() {
 	# assume it's a regulatory domain - i.e. we use iwpriv setCountryID.
 	# Else we assume it's a country code - i.e. we use iwpriv setCountry.
 	config_get country "$device" country
-	if [ `expr "$country" : '[0-9].*'` -ne 0 ]; then
-		iwpriv "$phy" setCountryID "$country"
-	elif [ -n "$country" ]; then
-		iwpriv "$phy" setCountry "$country"
-	fi
+	case "$country" in
+		[0-9]*)
+			iwpriv "$phy" setCountryID "$country"
+		;;
+		*)
+			[ -n "$country" ] && iwpriv "$phy" setCountry "$country"
+		;;
+	esac
 
 	config_get channel "$device" channel
 	config_get vifs "$device" vifs
