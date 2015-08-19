@@ -176,7 +176,7 @@ load_qcawifi() {
 	config_get prealloc_disabled qcawifi prealloc_disabled
 	[ -n "$prealloc_disabled" ] && append adf_args "prealloc_disabled=$prealloc_disabled"
 
-	for mod in $(cat /etc/modules.d/33-qca-wifi*); do
+	for mod in $(cat /lib/wifi/qca-wifi-modules); do
 
 		case ${mod} in
 			umac) [ -d /sys/module/${mod} ] || { \
@@ -236,7 +236,7 @@ unload_qcawifi() {
 
 	config_foreach disable_qcawifi wifi-device
 
-        for mod in $(cat /etc/modules.d/33-qca-wifi* | sed '1!G;h;$!d'); do
+        for mod in $(cat /lib/wifi/qca-wifi-modules | sed '1!G;h;$!d'); do
             [ -d /sys/module/${mod} ] && rmmod ${mod}
         done
 }
