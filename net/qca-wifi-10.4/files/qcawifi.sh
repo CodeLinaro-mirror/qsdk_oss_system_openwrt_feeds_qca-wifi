@@ -176,7 +176,7 @@ load_qcawifi() {
 	config_get prealloc_disabled qcawifi prealloc_disabled
 	[ -n "$prealloc_disabled" ] && append adf_args "prealloc_disabled=$prealloc_disabled"
 
-	for mod in $(cat /lib/wifi/qca-wifi-modules); do
+	for mod in $(cat /etc/modules.d/33-qca-wifi*); do
 
 		case ${mod} in
 			umac) [ -d /sys/module/${mod} ] || { \
@@ -205,6 +205,24 @@ load_qcawifi() {
 	done
 }
 
+
+check_error() {
+        local max_retries=12
+
+        while [[ $(( -- max_retries )) -gt 0 ]] && ! rmmod $1
+        do
+                sleep 1
+        done
+        return $max_retries;
+}
+
+unload_qcawifi() {
+
+        for mod in $(cat /etc/modules.d/33-qca-wifi* | sed '1!G;h;$!d'); do
+            [ -d /sys/module/${mod} ] && ! rmmod ${mod} && check_error "${mod}" && break
+        done
+}
+
 disable_qcawifi() {
 	local device="$1"
 	local parent
@@ -229,16 +247,10 @@ disable_qcawifi() {
 		}
 	done
 
+	nrvaps=$(find /sys/class/net/ -name 'ath*'|wc -l)
+	[ ${nrvaps} -gt 0 ] || unload_qcawifi
+
 	return 0
-}
-
-unload_qcawifi() {
-
-	config_foreach disable_qcawifi wifi-device
-
-        for mod in $(cat /lib/wifi/qca-wifi-modules | sed '1!G;h;$!d'); do
-            [ -d /sys/module/${mod} ] && rmmod ${mod}
-        done
 }
 
 enable_qcawifi() {
