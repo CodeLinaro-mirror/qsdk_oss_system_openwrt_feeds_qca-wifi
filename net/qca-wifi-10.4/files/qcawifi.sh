@@ -208,6 +208,7 @@ load_qcawifi() {
 disable_qcawifi() {
 	local device="$1"
 	local parent
+	echo "disable radio $1" >/dev/console
 
 	find_qcawifi_phy "$device" || return 1
 	config_get phy "$device" phy
@@ -243,6 +244,7 @@ unload_qcawifi() {
 
 enable_qcawifi() {
 	local device="$1"
+	echo "enable radio $1" >/dev/console
 
 	load_qcawifi
 
