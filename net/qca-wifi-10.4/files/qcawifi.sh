@@ -176,6 +176,14 @@ load_qcawifi() {
 	config_get prealloc_disabled qcawifi prealloc_disabled
 	[ -n "$prealloc_disabled" ] && append adf_args "prealloc_disabled=$prealloc_disabled"
 
+	if [ -n "$nss_wifi_olcfg" ] && [ "$nss_wifi_olcfg" != "0" ]; then
+		sysctl -w dev.nss.general.extra_pbuf_core0=4194304
+		sysctl dev.nss.n2hcfg.n2h_high_water_core0
+		sysctl dev.nss.n2hcfg.n2h_low_water_core0
+		sysctl -w dev.nss.n2hcfg.n2h_high_water_core0=16384
+		sysctl -w dev.nss.n2hcfg.n2h_low_water_core0=16256
+	fi
+
 	for mod in $(cat /etc/modules.d/33-qca-wifi*); do
 
 		case ${mod} in
