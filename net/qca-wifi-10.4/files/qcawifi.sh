@@ -219,8 +219,8 @@ load_qcawifi() {
 		sysctl -w dev.nss.general.extra_pbuf_core0=4194304 >/dev/null 2>/dev/null
 		sysctl dev.nss.n2hcfg.n2h_high_water_core0 >/dev/null 2>/dev/null
 		sysctl dev.nss.n2hcfg.n2h_low_water_core0 >/dev/null 2>/dev/null
-		sysctl -w dev.nss.n2hcfg.n2h_high_water_core0=16384 >/dev/null 2>/dev/null
-		sysctl -w dev.nss.n2hcfg.n2h_low_water_core0=16256 >/dev/null 2>/dev/null
+		sysctl -w dev.nss.n2hcfg.n2h_high_water_core0=35840 >/dev/null 2>/dev/null
+		sysctl -w dev.nss.n2hcfg.n2h_low_water_core0=35712 >/dev/null 2>/dev/null
 	fi
 
 	for mod in $(cat /etc/modules.d/33-qca-wifi*); do
