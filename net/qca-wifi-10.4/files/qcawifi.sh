@@ -273,9 +273,16 @@ unload_qcawifi() {
 disable_qcawifi() {
 	local device="$1"
 	local parent
+	local retval=0
 	echo "disable radio $1" >/dev/console
 
-	find_qcawifi_phy "$device" || return 1
+	find_qcawifi_phy "$device" ||  retval=1
+
+	if [ $retval -ne 0 ]; then
+		unload_qcawifi
+		return 1
+	fi
+
 	config_get phy "$device" phy
 
 	set_wifi_down "$device"
