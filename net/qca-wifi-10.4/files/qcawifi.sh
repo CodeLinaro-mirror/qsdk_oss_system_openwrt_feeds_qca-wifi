@@ -206,6 +206,12 @@ load_qcawifi() {
 	config_get nss_wifi_olcfg qcawifi nss_wifi_olcfg
 	[ -n "$nss_wifi_olcfg" ] && append umac_args "nss_wifi_olcfg=$nss_wifi_olcfg"
 
+	config_get max_clients qcawifi max_clients
+	[ -n "$max_clients" ] && append umac_args "max_clients=$max_clients"
+
+	config_get max_vaps qcawifi max_vaps
+	[ -n "$max_vaps" ] && append umac_args "max_vaps=$max_vaps"
+
 	config_get prealloc_disabled qcawifi prealloc_disabled
 	[ -n "$prealloc_disabled" ] && append adf_args "prealloc_disabled=$prealloc_disabled"
 
