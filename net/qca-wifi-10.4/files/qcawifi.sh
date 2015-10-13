@@ -1319,37 +1319,62 @@ enable_qcawifi() {
 	fi
 }
 
-setup_wps_enhc() {
+setup_wps_enhc_device() {
 	local device=$1
 	local wps_enhc_cfg=
 
+	append wps_enhc_cfg "RADIO" "$N"
 	config_get_bool wps_pbc_try_sta_always "$device" wps_pbc_try_sta_always 0
 	config_get_bool wps_pbc_skip_ap_if_sta_disconnected "$device" wps_pbc_skip_ap_if_sta_disconnected 0
 	config_get_bool wps_pbc_overwrite_ap_settings "$device" wps_pbc_overwrite_ap_settings 0
+	config_get wps_pbc_overwrite_ssid_band_suffix "$device" wps_pbc_overwrite_ssid_band_suffix
 	[ $wps_pbc_try_sta_always -ne 0 ] && \
 			append wps_enhc_cfg "$device:try_sta_always" "$N"
 	[ $wps_pbc_skip_ap_if_sta_disconnected -ne 0 ] && \
 			append wps_enhc_cfg "$device:skip_ap_if_sta_disconnected" "$N"
 	[ $wps_pbc_overwrite_ap_settings -ne 0 ] && \
 			append wps_enhc_cfg "$device:overwrite_ap_settings" "$N"
+	[ -n "$wps_pbc_overwrite_ssid_band_suffix" ] && \
+			append wps_enhc_cfg "$device:overwrite_ssid_band_suffix:$wps_pbc_overwrite_ssid_band_suffix" "$N"
 
 	config_get vifs $device vifs
 
 	for vif in $vifs; do
 		config_get ifname "$vif" ifname
 
+		append wps_enhc_cfg "VAP" "$N"
 		config_get_bool wps_pbc_enable "$vif" wps_pbc_enable 0
 		config_get wps_pbc_start_time "$vif" wps_pbc_start_time
 		config_get wps_pbc_duration "$vif" wps_pbc_duration
 		if [ $wps_pbc_enable -ne 0 ]; then
 			[ -n "$wps_pbc_start_time" -a -n "$wps_pbc_duration" ] && \
 					append wps_enhc_cfg "$ifname:$wps_pbc_start_time:$wps_pbc_duration:$device" "$N"
+			[ -n "$wps_pbc_start_time" -a -n "$wps_pbc_duration" ] || \
+					append wps_enhc_cfg "$ifname:-:-:$device" "$N"
 		fi
 	done
 
 	cat >> /var/run/wifi-wps-enhc-extn.conf <<EOF
 $wps_enhc_cfg
 EOF
+}
+
+setup_wps_enhc() {
+	local wps_enhc_cfg=
+
+	append wps_enhc_cfg "GLOBAL" "$N"
+	config_get_bool wps_pbc_overwrite_ap_settings_all qcawifi wps_pbc_overwrite_ap_settings_all 0
+	[ $wps_pbc_overwrite_ap_settings_all -ne 0 ] && \
+			append wps_enhc_cfg "-:overwrite_ap_settings_all" "$N"
+	config_get wps_pbc_overwrite_ssid_suffix qcawifi wps_pbc_overwrite_ssid_suffix
+	[ -n "$wps_pbc_overwrite_ssid_suffix" ] && \
+			append wps_enhc_cfg "-:overwrite_ssid_suffix:$wps_pbc_overwrite_ssid_suffix" "$N"
+
+	cat >> /var/run/wifi-wps-enhc-extn.conf <<EOF
+$wps_enhc_cfg
+EOF
+
+	config_foreach setup_wps_enhc_device wifi-device
 }
 
 qcawifi_start_hostapd_cli() {
@@ -1448,7 +1473,7 @@ post_qcawifi() {
 			config_get_bool wps_pbc_extender_enhance qcawifi wps_pbc_extender_enhance 0
 			[ ${wps_pbc_extender_enhance} -ne 0 ] && { \
 				rm -f /var/run/wifi-wps-enhc-extn.conf
-				config_foreach setup_wps_enhc wifi-device
+				setup_wps_enhc
 			}
 		;;
 	esac
