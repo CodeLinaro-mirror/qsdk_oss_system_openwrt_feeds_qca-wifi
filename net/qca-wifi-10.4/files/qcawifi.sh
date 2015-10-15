@@ -226,6 +226,9 @@ load_qcawifi() {
 		sysctl -w dev.nss.n2hcfg.n2h_low_water_core0=35712 >/dev/null 2>/dev/null
 	fi
 
+	config_get lteu_support qcawifi lteu_support
+	[ -n "$lteu_support" ] && append umac_args "lteu_support=$lteu_support"
+
 	for mod in $(cat /etc/modules.d/33-qca-wifi*); do
 
 		case ${mod} in
