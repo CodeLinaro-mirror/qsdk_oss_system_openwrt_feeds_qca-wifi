@@ -15,9 +15,13 @@
 #
 
 if [ "$ACTION" = "pressed" -a "$BUTTON" = "wps" ]; then
+	local num
+
 	[ -r /var/run/wifi-wps-enhc-extn.conf ] || exit 0
 	echo "" > /dev/console
 	echo "WPS PUSH BUTTON EVENT DETECTED" > /dev/console
+
+	num=`grep -w "RADIO" /var/run/wifi-wps-enhc-extn.conf | wc -l`
 
 	if [ -r /var/run/wifi-wps-enhc-extn.pid ]; then
 		kill "$(cat "/var/run/wifi-wps-enhc-extn.pid")"
@@ -30,7 +34,7 @@ if [ "$ACTION" = "pressed" -a "$BUTTON" = "wps" ]; then
 	fi
 
 	echo "START APP TO HANDLE WPS PUSH BUTTON EVENT" > /dev/console
-	/usr/sbin/wps_enhc -b /var/run/wifi-wps-enhc-extn.pid -n 2 \
+	/usr/sbin/wps_enhc -b /var/run/wifi-wps-enhc-extn.pid -n $num \
 				-d 128 -l /var/run/wifi-wps-enhc-extn.log
 fi
 
