@@ -234,7 +234,12 @@ load_qcawifi() {
 	[ -n "$enable_smart_antenna" ] && append umac_args "enable_smart_antenna=$enable_smart_antenna"
 
 	config_get nss_wifi_olcfg qcawifi nss_wifi_olcfg
-	[ -n "$nss_wifi_olcfg" ] && append umac_args "nss_wifi_olcfg=$nss_wifi_olcfg"
+	if [ -n "$nss_wifi_olcfg" ]; then
+		append umac_args "nss_wifi_olcfg=$nss_wifi_olcfg"
+	elif [ -f /etc/config/wifi_nss_olcfg ]; then
+		nss_wifi_olcfg="$(cat /etc/config/wifi_nss_olcfg)"
+		[ $nss_wifi_olcfg != 0 ] && append umac_args "nss_wifi_olcfg=$nss_wifi_olcfg"
+	fi
 
 	config_get max_clients qcawifi max_clients
 	[ -n "$max_clients" ] && append umac_args "max_clients=$max_clients"
@@ -1525,6 +1530,9 @@ check_qcawifi_device() {
 
 detect_qcawifi() {
 	devidx=0
+	olcfg_ng=0
+	olcfg_ac=0
+	nss_olcfg=0
 	load_qcawifi
 	config_load wireless
 	while :; do
@@ -1547,6 +1555,22 @@ detect_qcawifi() {
 			*11an/ac) mode_11=ac;;
 			*11abgn/ac) mode_11=ac;;
 		esac
+		if [ -f /sys/class/net/${dev}/nssoffload ] && [ $(cat /sys/class/net/${dev}/nssoffload) == "capable" ]; then
+			case "${mode_11}" in
+				ng)
+					if [ $olcfg_ng == 0 ]; then
+						olcfg_ng=1
+						nss_olcfg=$(($nss_olcfg|$((1<<$devidx))))
+					fi
+				;;
+				na|ac)
+					if [ $olcfg_ac == 0 ]; then
+						olcfg_ac=1
+						nss_olcfg=$(($nss_olcfg|$((1<<$devidx))))
+					fi
+				;;
+			esac
+		fi
 
 		cat <<EOF
 config wifi-device  wifi$devidx
@@ -1567,4 +1591,6 @@ config wifi-iface
 EOF
 	devidx=$(($devidx + 1))
 	done
+
+[ $nss_olcfg != 0 ] && echo $nss_olcfg >/etc/config/wifi_nss_olcfg
 }
