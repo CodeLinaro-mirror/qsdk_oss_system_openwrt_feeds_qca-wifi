@@ -14,27 +14,7 @@
 #  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 #  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #
-. /lib/ipq806x.sh
-
 append DRIVERS "qcawifi"
-
-is_low_mem_system() {
-    memtotal=$(grep MemTotal /proc/meminfo | awk '{print $2}')
-    local board=$(ipq806x_board_name)
-    
-    case "$board" in
-         ap-dk01.1-c1 | ap-dk01.1-c2 | ap-dk04.1-c1 | ap-dk04.1-c2 | ap-dk04.1-c3)
-            if [ $memtotal -le 131072 ]; then
-                echo "true"
-            else
-                echo "false"
-            fi
-            ;;
-
-         *) echo "false"
-            ;;
-    esac ;
-}
 
 wlanconfig() {
 	[ -n "${DEBUG}" ] && echo wlanconfig "$@"
@@ -164,20 +144,38 @@ set_default_country() {
 	return 0
 }
 
+is_low_mem_system() {
+	local board_name
+	[ -f /tmp/sysinfo/board_name ] && {
+		board_name=$(cat /tmp/sysinfo/board_name)
+	}
+	memtotal=$(grep MemTotal /proc/meminfo | awk '{print $2}')
+
+	case "$board_name" in
+		ap-dk01.1-c1 | ap-dk01.1-c2 | ap-dk04.1-c1 | ap-dk04.1-c2 | ap-dk04.1-c3)
+			if [ $memtotal -le 131072 ]; then
+				echo "true"
+			else
+				echo "false"
+			fi
+		;;
+
+		*) echo "false"
+		;;
+	esac
+}
+
 load_qcawifi() {
 	local umac_args
 	local adf_args
 
-    low_mem_system=$(is_low_mem_system)
-    if [ $low_mem_system = "true" ]; then
-        max_skbs=1
-        max_spare_skbs=1
-        flush=1
-        echo "$flush" > /proc/net/skb_recycler/flush
-        echo "$max_skbs" > /proc/net/skb_recycler/max_skbs
-        echo "$max_spare_skbs" > /proc/net/skb_recycler/max_spare_skbs
-        append umac_args "low_mem_system=1"
-    fi
+	low_mem_system=$(is_low_mem_system)
+	if [ $low_mem_system = "true" ]; then
+		echo 1 > /proc/net/skb_recycler/flush
+		echo 1 > /proc/net/skb_recycler/max_skbs
+		echo 1 > /proc/net/skb_recycler/max_spare_skbs
+		append umac_args "low_mem_system=1"
+	fi
 
 	config_get_bool testmode qcawifi testmode
 	[ -n "$testmode" ] && append umac_args "testmode=$testmode"
