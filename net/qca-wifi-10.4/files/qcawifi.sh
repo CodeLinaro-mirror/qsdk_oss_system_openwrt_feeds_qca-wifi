@@ -573,6 +573,15 @@ enable_qcawifi() {
 	config_get staDFSEnable "$device" staDFSEnable
 	[ -n "$staDFSEnable" ] && iwpriv "$phy" staDFSEnable "${staDFSEnable}"
 
+        config_get dbdc_enable "$device" dbdc_enable
+        [ -n "$dbdc_enable" ] && iwpriv "$phy" dbdc_enable "${dbdc_enable}"
+
+        config_get primaryradio "$device" primaryradio
+        [ -n "$primaryradio" ] && iwpriv "$phy" primaryradio "${primaryradio}"
+
+        config_get client_mcast "$device" client_mcast
+        [ -n "$client_mcast" ] && iwpriv "$phy" client_mcast "${client_mcast}"
+
 	for vif in $vifs; do
 		local start_hostapd= vif_txpower= nosbeacon= wlanaddr=""
 		local wlanmode
