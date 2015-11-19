@@ -15,10 +15,10 @@ index e299183..269085c 100644
  struct hostapd_cli_cmd {
  	const char *cmd;
  	int (*handler)(struct wpa_ctrl *ctrl, int argc, char *argv[]);
-@@ -1064,6 +1079,7 @@ static const struct hostapd_cli_cmd hostapd_cli_commands[] = {
- 	{ "reload", hostapd_cli_cmd_reload },
+@@ -1140,6 +1140,7 @@ static const struct hostapd_cli_cmd hostapd_cli_commands[] = {
  	{ "disable", hostapd_cli_cmd_disable },
  	{ "erp_flush", hostapd_cli_cmd_erp_flush },
+	{ "log_level", hostapd_cli_cmd_log_level },
 +	{ "update_beacon", hostapd_cli_cmd_update_beacon },
  	{ NULL, NULL }
  };

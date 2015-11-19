@@ -162,9 +162,9 @@ index 09be581..4dd421c 100644
 --- a/src/eap_server/eap.h
 +++ b/src/eap_server/eap.h
 @@ -131,6 +131,7 @@ struct eap_config {
- 	const u8 *server_id;
  	size_t server_id_len;
  	int erp;
+	unsigned int tls_session_lifetime;
 +	int identity_request_retry_interval;
  
  #ifdef CONFIG_TESTING_OPTIONS
@@ -174,9 +174,9 @@ index 978c879..ce6a4aa 100644
 --- a/src/eap_server/eap_i.h
 +++ b/src/eap_server/eap_i.h
 @@ -210,6 +210,7 @@ struct eap_sm {
- 	Boolean initiate_reauth_start_sent;
  	Boolean try_initiate_reauth;
  	int erp;
+	unsigned int tls_session_lifetime;
 +	int identity_request_retry_interval;
  
  #ifdef CONFIG_TESTING_OPTIONS
@@ -222,9 +222,9 @@ index 1f38d78..718a147 100644
  
  
 @@ -1853,6 +1863,10 @@ struct eap_sm * eap_server_sm_init(void *eapol_ctx,
- 	sm->server_id = conf->server_id;
  	sm->server_id_len = conf->server_id_len;
  	sm->erp = conf->erp;
+	sm->tls_session_lifetime = conf->tls_session_lifetime;
 +	if ( conf->identity_request_retry_interval ) {
 +		sm->identity_request_retry_interval = conf->identity_request_retry_interval ;
 +	}
@@ -237,9 +237,9 @@ index 3b0c2e4..e1691c3 100644
 --- a/src/eapol_auth/eapol_auth_sm.c
 +++ b/src/eapol_auth/eapol_auth_sm.c
 @@ -835,6 +835,9 @@ eapol_auth_alloc(struct eapol_authenticator *eapol, const u8 *addr,
- 	eap_conf.server_id = eapol->conf.server_id;
  	eap_conf.server_id_len = eapol->conf.server_id_len;
  	eap_conf.erp = eapol->conf.erp;
+	eap_conf.tls_session_lifetime = eapol->conf.tls_session_lifetime;
 +	if(eapol->conf.identity_request_retry_interval) {
 +		eap_conf.identity_request_retry_interval = eapol->conf.identity_request_retry_interval;
 +	}

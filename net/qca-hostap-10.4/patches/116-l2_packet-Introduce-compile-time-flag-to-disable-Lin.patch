@@ -109,13 +109,16 @@
  
 --- a/wpa_supplicant/defconfig
 +++ b/wpa_supplicant/defconfig
-@@ -495,3 +495,6 @@ CONFIG_PEERKEY=y
+@@ -495,6 +495,9 @@ CONFIG_PEERKEY=y
  #
  # External password backend for testing purposes (developer use)
  #CONFIG_EXT_PASSWORD_TEST=y
 +
 +# Remove support for Linux l2_packet socket workaround for performance
 +#CONFIG_NO_LINUX_SOCK_WAR=y
+
+ # Enable Fast Session Transfer (FST)
+ #CONFIG_FST=y
 --- a/wpa_supplicant/Makefile
 +++ b/wpa_supplicant/Makefile
 @@ -1609,6 +1609,10 @@ EXTRALIBS += WbemUuid.Lib
