@@ -234,8 +234,8 @@ load_qcawifi() {
 	config_get nss_wifi_olcfg qcawifi nss_wifi_olcfg
 	if [ -n "$nss_wifi_olcfg" ]; then
 		append umac_args "nss_wifi_olcfg=$nss_wifi_olcfg"
-	elif [ -f /etc/config/wifi_nss_olcfg ]; then
-		nss_wifi_olcfg="$(cat /etc/config/wifi_nss_olcfg)"
+	elif [ -f /lib/wifi/wifi_nss_olcfg ]; then
+		nss_wifi_olcfg="$(cat /lib/wifi/wifi_nss_olcfg)"
 		[ $nss_wifi_olcfg != 0 ] && append umac_args "nss_wifi_olcfg=$nss_wifi_olcfg"
 	fi
 
@@ -1602,5 +1602,5 @@ EOF
 	devidx=$(($devidx + 1))
 	done
 
-[ $nss_olcfg != 0 ] && echo $nss_olcfg >/etc/config/wifi_nss_olcfg
+[ $nss_olcfg != 0 ] && echo $nss_olcfg >/lib/wifi/wifi_nss_olcfg
 }
