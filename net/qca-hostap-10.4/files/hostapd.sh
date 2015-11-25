@@ -518,7 +518,7 @@ hostapd_set_bss_options() {
 
 	config_get_bool bss_transition "$vif" bss_transition
 	[ -n "$bss_transition" ] && append "$var" "bss_transition=$bss_transition" "$N"
-
+	return 0
 }
 
 hostapd_set_log_options() {
