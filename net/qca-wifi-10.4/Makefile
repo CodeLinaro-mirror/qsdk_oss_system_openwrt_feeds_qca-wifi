@@ -384,3 +384,23 @@ define KernelPackage/$(PKG_NAME)-dakota-perf/install
 $(call KernelPackage/$(PKG_NAME)/install/Default,$(1))
 endef
 $(eval $(call KernelPackage,$(PKG_NAME)-dakota-perf))
+
+# Unified variant
+define KernelPackage/$(PKG_NAME)-unified-profile
+$(call KernelPackage/$(PKG_NAME)/Default)
+  VARIANT:=unified-profile
+  DEPENDS+=@TARGET_ipq806x +TARGET_ipq806x:kmod-qca-nss-drv
+endef
+
+define KernelPackage/$(PKG_NAME)-unified-profile/Description
+$(call define KernelPackage/$(PKG_NAME)/Description/Default)
+endef
+
+define KernelPackage/$(PKG_NAME)-unified-profile/config
+$(call KernelPackage/$(PKG_NAME)/config/Default,-unified-profile)
+endef
+
+define KernelPackage/$(PKG_NAME)-unified-profile/install
+$(call KernelPackage/$(PKG_NAME)/install/Default,$(1))
+endef
+$(eval $(call KernelPackage,$(PKG_NAME)-unified-profile))
