@@ -17,6 +17,42 @@
 
 local wps_possible config_methods
 
+hostapd_prepare_device_config() {
+        local config="$1"
+        local driver="$2"
+
+        local base="${config%%.conf}"
+        local base_cfg=
+
+        json_get_vars country country_ie beacon_int doth
+
+        hostapd_set_log_options base_cfg
+
+        set_default country_ie 1
+        set_default doth 1
+
+        [ -n "$country" ] && {
+                append base_cfg "country_code=$country" "$N"
+
+                [ "$country_ie" -gt 0 ] && append base_cfg "ieee80211d=1" "$N"
+                [ "$hwmode" = "a" -a "$doth" -gt 0 ] && append base_cfg "ieee80211h=1" "$N"
+        }
+        [ -n "$hwmode" ] && append base_cfg "hw_mode=$hwmode" "$N"
+
+        local brlist= br
+        json_get_values basic_rate_list basic_rate
+        for br in $basic_rate_list; do
+                hostapd_add_basic_rate brlist "$br"
+        done
+        [ -n "$brlist" ] && append base_cfg "basic_rates=$brlist" "$N"
+        [ -n "$beacon_int" ] && append base_cfg "beacon_int=$beacon_int" "$N"
+
+        cat > "$config" <<EOF
+driver=$driver
+$base_cfg
+EOF
+}
+
 hostapd_set_bss_options() {
 	local var="$1"
 	local vif="$2"
@@ -535,6 +571,17 @@ hostapd_set_log_options() {
 	config_get_bool log_driver "$cfg" log_driver 1
 	config_get_bool log_iapp   "$cfg" log_iapp   1
 	config_get_bool log_mlme   "$cfg" log_mlme   1
+
+	[ -z "$cfg" ] && {
+		set_default log_level 2
+		set_default log_80211  1
+		set_default log_8021x  1
+		set_default log_radius 1
+		set_default log_wpa    1
+		set_default log_driver 1
+		set_default log_iapp   1
+		set_default log_mlme   1
+	}
 
 	local log_mask=$((       \
 		($log_80211  << 0) | \
