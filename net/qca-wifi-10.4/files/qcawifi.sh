@@ -1247,6 +1247,9 @@ enable_qcawifi() {
 		config_get assocwar160  "$vif" assocwar160
 		[ -n "$assocwar160" ] && iwpriv "$ifname" assocwar160 "$assocwar160"
 
+		config_get rawdwepwar "$vif" rawdwepwar
+		[ -n "$rawdwepwar" ] && iwpriv "$ifname" rawdwepwar "$rawdwepwar"
+
 		local net_cfg bridge
 		net_cfg="$(find_net_config "$vif")"
 		[ -z "$net_cfg" -o "$isolate" = 1 -a "$mode" = "wrap" ] || {
