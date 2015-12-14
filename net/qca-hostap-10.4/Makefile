@@ -91,7 +91,7 @@ endef
 
 define Package/qca-wpa-cli-10.4
   $(call Package/$(PKG_NAME)/Default)
-  DEPENDS:=@PACKAGE_qca-wpa-supplicant-10.4||PACKAGE_qca-wpa-supplicant-10.4-macsec +librt
+  DEPENDS:=@PACKAGE_qca-wpa-supplicant-10.4||PACKAGE_qca-wpa-supplicant-10.4-macsec +librt  +libopenssl +libnl-bf
   TITLE:=WPA Supplicant command line interface
 endef
 
