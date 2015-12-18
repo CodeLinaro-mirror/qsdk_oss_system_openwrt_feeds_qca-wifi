@@ -245,6 +245,8 @@ define Build/Compile
 	    $(MAKEARCH) -C $(PKG_BUILD_DIR)/os/linux TARGET=$(HAL_TARGET))
 	($(foreach var,$(strip $(QCAWLAN_MAKEOPTS)),export $(var);) \
 	    $(MAKEARCH) -C $(PKG_BUILD_DIR)/os/linux/tools \
+	    QCACFLAGS="$(TARGET_CFLAGS)"  \
+	    QCALDFLAGS="-Wl,--gc-sections $(TARGET_LDFLAGS)" \
 	        INSTALL_ROOT=$(PKG_BUILD_DIR)/root ath_tools wlanconfig)
 	($(foreach var,$(strip $(QCAWLAN_MAKEOPTS)),export $(var);) \
 		$(MAKEARCH) -C $(PKG_BUILD_DIR)/halphy_tools/host/testcmd_tlv \
