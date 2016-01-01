@@ -1611,5 +1611,7 @@ EOF
 	devidx=$(($devidx + 1))
 	done
 
-[ $nss_olcfg != 0 ] && echo $nss_olcfg >/lib/wifi/wifi_nss_olcfg
+if [ $nss_olcfg != 0 ]; then
+	echo $nss_olcfg >/lib/wifi/wifi_nss_olcfg
+fi
 }
