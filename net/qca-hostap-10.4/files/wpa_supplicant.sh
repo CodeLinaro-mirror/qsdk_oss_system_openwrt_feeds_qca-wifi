@@ -280,6 +280,8 @@ EOF
 		then
 			wpa_supplicant -g /var/run/wpa_supplicantglobal -B -P /var/run/wpa_supplicant-global.pid
 		fi
+                # If there is a change in path of wpa_supplicant-$ifname.lock file, please make the path
+                # change also in wrapd_api.c file.
 		[ -f "/var/run/wpa_supplicant-$ifname.lock" ] &&
 			rm /var/run/wpa_supplicant-$ifname.lock
 		wpa_cli -g /var/run/wpa_supplicantglobal interface_add  $ifname /var/run/wpa_supplicant-$ifname.conf athr /var/run/wpa_supplicant-$ifname "" $bridge
