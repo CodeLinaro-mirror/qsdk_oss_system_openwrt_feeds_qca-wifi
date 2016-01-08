@@ -299,6 +299,9 @@ load_qcawifi() {
 
 unload_qcawifi() {
 	for mod in $(cat /etc/modules.d/33-qca-wifi* | sed '1!G;h;$!d'); do
+        case ${mod} in
+            mem_manager) continue;
+            esac
 		[ -d /sys/module/${mod} ] && rmmod ${mod}
 	done
 }
