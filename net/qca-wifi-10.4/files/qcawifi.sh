@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# Copyright (c) 2014, The Linux Foundation. All rights reserved.
+# Copyright (c) 2014, 2016, The Linux Foundation. All rights reserved.
 #
 #  Permission to use, copy, modify, and/or distribute this software for any
 #  purpose with or without fee is hereby granted, provided that the above
@@ -252,11 +252,17 @@ load_qcawifi() {
 	[ -n "$prealloc_disabled" ] && append adf_args "prealloc_disabled=$prealloc_disabled"
 
 	if [ -n "$nss_wifi_olcfg" ] && [ "$nss_wifi_olcfg" != "0" ]; then
-		sysctl -w dev.nss.general.extra_pbuf_core0=2936012 >/dev/null 2>/dev/null
 		sysctl dev.nss.n2hcfg.n2h_high_water_core0 >/dev/null 2>/dev/null
-		sysctl dev.nss.n2hcfg.n2h_low_water_core0 >/dev/null 2>/dev/null
-		sysctl -w dev.nss.n2hcfg.n2h_high_water_core0=35840 >/dev/null 2>/dev/null
-		sysctl -w dev.nss.n2hcfg.n2h_low_water_core0=35712 >/dev/null 2>/dev/null
+	        nss_wifi_olnum="$(cat /lib/wifi/wifi_nss_olnum)"
+		if [ "$nss_wifi_olnum" == "2" ]; then
+		    sysctl -w dev.nss.general.extra_pbuf_core0=5939200 >/dev/null 2>/dev/null
+		    sysctl -w dev.nss.n2hcfg.n2h_high_water_core0=59392 >/dev/null 2>/dev/null
+		    sysctl -w dev.nss.n2hcfg.n2h_wifi_pool_buf=40960 >/dev/null 2>/dev/null
+		else
+		    sysctl -w dev.nss.general.extra_pbuf_core0=4096000 >/dev/null 2>/dev/null
+		    sysctl -w dev.nss.n2hcfg.n2h_high_water_core0=43008 >/dev/null 2>/dev/null
+		    sysctl -w dev.nss.n2hcfg.n2h_wifi_pool_buf=24576 >/dev/null 2>/dev/null
+		fi
 	fi
 
 	config_get lteu_support qcawifi lteu_support
@@ -629,6 +635,18 @@ enable_qcawifi() {
 
         config_get client_mcast "$device" client_mcast
         [ -n "$client_mcast" ] && iwpriv "$phy" client_mcast "${client_mcast}"
+
+	if [ -f /lib/wifi/wifi_nss_olcfg ]; then
+		nss_wifi_olcfg="$(cat /lib/wifi/wifi_nss_olcfg)"
+		if [ $nss_wifi_olcfg != 0 ]; then
+			config_get hwmode "$device" hwmode auto
+			case "$hwmode" in
+				*ng) iwpriv "$phy" fc_buf_max 16384;;
+				*ac) iwpriv "$phy" fc_buf_max 32768;;
+				*) iwpriv "$phy" fc_buf_max 16384;;
+			esac
+		fi
+	fi
 
 	for vif in $vifs; do
 		local start_hostapd= vif_txpower= nosbeacon= wlanaddr=""
@@ -1552,6 +1570,7 @@ detect_qcawifi() {
 	olcfg_ng=0
 	olcfg_ac=0
 	nss_olcfg=0
+	nss_ol_num=0
 	load_qcawifi
 	config_load wireless
 	while :; do
@@ -1580,12 +1599,14 @@ detect_qcawifi() {
 					if [ $olcfg_ng == 0 ]; then
 						olcfg_ng=1
 						nss_olcfg=$(($nss_olcfg|$((1<<$devidx))))
+						nss_ol_num=$(($nss_ol_num + 1))
 					fi
 				;;
 				na|ac)
 					if [ $olcfg_ac == 0 ]; then
 						olcfg_ac=1
 						nss_olcfg=$(($nss_olcfg|$((1<<$devidx))))
+						nss_ol_num=$(($nss_ol_num + 1))
 					fi
 				;;
 			esac
@@ -1613,5 +1634,6 @@ EOF
 
 if [ $nss_olcfg != 0 ]; then
 	echo $nss_olcfg >/lib/wifi/wifi_nss_olcfg
+	echo $nss_ol_num >/lib/wifi/wifi_nss_olnum
 fi
 }
