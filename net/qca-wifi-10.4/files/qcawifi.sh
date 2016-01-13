@@ -236,7 +236,7 @@ load_qcawifi() {
 	[ -n "$qca9888_20_targ_clk" ] && append umac_args "qca9888_20_targ_clk=$qca9888_20_targ_clk"
 
         cfg_low_targ_clkspeed=$(config_low_targ_clkspeed)
-        [ -z "$qca9888_20_targ_clk" ] && [ $cfg_low_targ_clkspeed = "true" ] && append umac_args "qca9888_20_targ_clk=200000000"
+        [ -z "$qca9888_20_targ_clk" ] && [ $cfg_low_targ_clkspeed = "true" ] && append umac_args "qca9888_20_targ_clk=300000000"
 
 	config_get max_descs qcawifi max_descs
 	[ -n "$max_descs" ] && append umac_args "max_descs=$max_descs"
