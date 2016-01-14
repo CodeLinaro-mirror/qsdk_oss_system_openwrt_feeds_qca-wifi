@@ -257,7 +257,9 @@ define Build/Compile
 		$(MAKEARCH) -C $(PKG_BUILD_DIR)/halphy_tools/host/testcmd_tlv \
 		-f makefile.linux WLAN_TOP=$(PKG_BUILD_DIR))
 	($(foreach var,$(strip $(QCAWLAN_MAKEOPTS)),export $(var);) \
-	    $(MAKEARCH) -C $(PKG_BUILD_DIR)/offload/os/linux/tools/athdiag)
+	    $(MAKEARCH) -C $(PKG_BUILD_DIR)/offload/os/linux/tools/athdiag \
+	    QCACFLAGS="$(TARGET_CFLAGS)"  \
+	    QCALDFLAGS="-Wl,--gc-sections $(TARGET_LDFLAGS)")
 endef
 
 define KernelPackage/$(PKG_NAME)/install/Default
