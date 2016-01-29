@@ -299,6 +299,9 @@ load_qcawifi() {
 	config_get lteu_support qcawifi lteu_support
 	[ -n "$lteu_support" ] && append umac_args "lteu_support=$lteu_support"
 
+	config_get enable_mesh_support qcawifi enable_mesh_support
+	[ -n "$enable_mesh_support" ] && append umac_args "enable_mesh_support=$enable_mesh_support"
+
 	for mod in $(cat /etc/modules.d/33-qca-wifi*); do
 
 		case ${mod} in
