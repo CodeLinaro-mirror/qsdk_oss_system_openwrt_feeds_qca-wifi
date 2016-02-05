@@ -843,6 +843,12 @@ enable_qcawifi() {
 		config_get mcastenhance "$vif" mcastenhance
 		[ -n "$mcastenhance" ] && iwpriv "$ifname" mcastenhance "${mcastenhance}"
 
+		config_get disable11nmcs "$vif" disable11nmcs
+		[ -n "$disable11nmcs" ] && iwpriv "$ifname" disable11nmcs "${disable11nmcs}"
+
+		config_get conf_11acmcs "$vif" conf_11acmcs
+		[ -n "$conf_11acmcs" ] && iwpriv "$ifname" conf_11acmcs "${conf_11acmcs}"
+
 		config_get metimer "$vif" metimer
 		[ -n "$metimer" ] && iwpriv "$ifname" metimer "${metimer}"
 
