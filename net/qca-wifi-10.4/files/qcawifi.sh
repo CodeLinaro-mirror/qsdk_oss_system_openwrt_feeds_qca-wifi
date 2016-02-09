@@ -670,6 +670,9 @@ enable_qcawifi() {
         config_get client_mcast "$device" client_mcast
         [ -n "$client_mcast" ] && iwpriv "$phy" client_mcast "${client_mcast}"
 
+        config_get pas_scanen "$device" pas_scanen
+        [ -n "$pas_scanen" ] && iwpriv "$phy" pas_scanen "${pas_scanen}"
+
 	if [ -f /lib/wifi/wifi_nss_olcfg ]; then
 		nss_wifi_olcfg="$(cat /lib/wifi/wifi_nss_olcfg)"
 		if [ $nss_wifi_olcfg != 0 ]; then
