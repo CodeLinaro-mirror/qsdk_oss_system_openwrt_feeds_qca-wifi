@@ -48,7 +48,7 @@ endef
 define Package/$(PKG_NAME)
   $(call Package/$(PKG_NAME)/Default)
   TITLE:=Hostap authenticator
-  DEPENDS:=@$(WIFI_PKGS) @(!(PACKAGE_hostapd)) +libnl-bf
+  DEPENDS:=@$(WIFI_PKGS) @(!(PACKAGE_hostapd)) +libnl
   VARIANT:=default
 endef
 
@@ -70,7 +70,7 @@ endef
 define Package/qca-wpa-supplicant-10.4
   $(call Package/$(PKG_NAME)/Default)
   TITLE:=WPA Supplicant
-  DEPENDS:=@$(WIFI_PKGS) @(!(PACKAGE_wpa-supplicant)) +libopenssl +libnl-bf
+  DEPENDS:=@$(WIFI_PKGS) @(!(PACKAGE_wpa-supplicant)) +libopenssl +libnl
   VARIANT:=supplicant-default
 endef
 
@@ -91,7 +91,7 @@ endef
 
 define Package/qca-wpa-cli-10.4
   $(call Package/$(PKG_NAME)/Default)
-  DEPENDS:=@PACKAGE_qca-wpa-supplicant-10.4||PACKAGE_qca-wpa-supplicant-10.4-macsec +librt  +libopenssl +libnl-bf
+  DEPENDS:=@PACKAGE_qca-wpa-supplicant-10.4||PACKAGE_qca-wpa-supplicant-10.4-macsec +librt  +libopenssl +libnl
   TITLE:=WPA Supplicant command line interface
 endef
 
