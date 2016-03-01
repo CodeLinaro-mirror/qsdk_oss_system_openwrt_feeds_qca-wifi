@@ -1334,8 +1334,10 @@ enable_qcawifi() {
 		local net_cfg bridge
 		net_cfg="$(find_net_config "$vif")"
 		[ -z "$net_cfg" -o "$isolate" = 1 -a "$mode" = "wrap" ] || {
-			bridge="$(bridge_interface "$net_cfg")"
-			config_set "$vif" bridge "$bridge"
+                        [ -f /sys/class/net/${ifname}/parent ] && { \
+				bridge="$(bridge_interface "$net_cfg")"
+				config_set "$vif" bridge "$bridge"
+                        }
 		}
 
 		case "$mode" in
@@ -1388,7 +1390,9 @@ enable_qcawifi() {
 		esac
 
 		[ -z "$bridge" -o "$isolate" = 1 -a "$mode" = "wrap" ] || {
-			start_net "$ifname" "$net_cfg"
+                        [ -f /sys/class/net/${ifname}/parent ] && { \
+				start_net "$ifname" "$net_cfg"
+                        }
 		}
 
 		ifconfig "$ifname" up
