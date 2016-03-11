@@ -600,7 +600,7 @@ enable_qcawifi() {
 	config_get_bool enable_ol_stats "$device" enable_ol_stats
 	[ -n "$enable_ol_stats" ] && iwpriv "$phy" enable_ol_stats "$enable_ol_stats"
 
-	config_get_bool emiwar80p80 "$device" emiwar80p80
+	config_get emiwar80p80 "$device" emiwar80p80
 	[ -n "$emiwar80p80" ] && iwpriv "$phy" emiwar80p80 "$emiwar80p80"
 
 	config_get_bool rst_tso_stats "$device" rst_tso_stats
