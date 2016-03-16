@@ -1688,6 +1688,7 @@ pre_qcawifi() {
 			eval "type qwrap_teardown" >/dev/null 2>&1 && qwrap_teardown
 			eval "type icm_teardown" >/dev/null 2>&1 && icm_teardown
 			eval "type wpc_teardown" >/dev/null 2>&1 && wpc_teardown
+			eval "type lowi_teardown" >/dev/null 2>&1 && lowi_teardown
 			[ ! -f /etc/init.d/lbd ] || /etc/init.d/lbd stop
 			[ ! -f /etc/init.d/hyd ] || /etc/init.d/hyd stop_wifidown
 			[ ! -f /etc/init.d/ssid_steering ] || /etc/init.d/ssid_steering stop
@@ -1729,6 +1730,8 @@ post_qcawifi() {
 					eval "type wpc_setup" >/dev/null 2>&1 && {
 				wpc_setup
 			}
+
+			eval "type lowi_setup" >/dev/null 2>&1 && lowi_setup
 
 			eval "type qwrap_setup" >/dev/null 2>&1 && qwrap_setup && disable_qcawifi
 
