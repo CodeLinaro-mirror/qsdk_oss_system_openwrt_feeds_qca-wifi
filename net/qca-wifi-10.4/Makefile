@@ -59,6 +59,8 @@ endif
 
 
 
+QCAWLAN_MODULE_NAME:= $(notdir $(basename $(strip $(QCAWLAN_MODULE_LIST))))
+
 #########################################################
 ##################### CONFIG RULES ######################
 #########################################################
@@ -73,7 +75,6 @@ define KernelPackage/$(PKG_NAME)/Default
 	  @(!(PACKAGE_kmod-ath&&PACKAGE_kmod-mac80211))
   PKG_BUILD_DEPENDS+=$(FW_10_4)
   FILES:= $(strip $(QCAWLAN_MODULE_LIST))
-  AUTOLOAD:=$(call AutoLoad,33,$(notdir $(basename $(strip $(QCAWLAN_MODULE_LIST)))))
   MENU:=1
   PROVIDES:=kmod-qca-wifi-10.4
 endef
@@ -141,6 +142,10 @@ define KernelPackage/$(PKG_NAME)/install/Default
 	$(INSTALL_DIR) $(1)/etc/init.d
 
 	$(INSTALL_DATA) ./files/qcawifi.sh $(1)/lib/wifi
+
+	echo $(QCAWLAN_MODULE_NAME) | sed 's, ,\n,g' > ./files/qca-wifi-modules
+	$(INSTALL_DATA) ./files/qca-wifi-modules $(1)/lib/wifi
+
 	$(INSTALL_DATA) ./files/qcawifi_countrycode.txt $(1)/lib/wifi
 
 	$(INSTALL_BIN) ./files/wifi_try $(1)/usr/sbin/
