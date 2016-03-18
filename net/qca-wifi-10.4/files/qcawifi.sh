@@ -1611,7 +1611,7 @@ post_qcawifi() {
 				wpc_setup
 			}
 
-			eval "type qwrap_setup" >/dev/null 2>&1 && qwrap_setup
+			eval "type qwrap_setup" >/dev/null 2>&1 && qwrap_setup && disable_qcawifi
 
 			# The init script will check whether lbd is actually
 			# enabled
