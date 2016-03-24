@@ -187,7 +187,6 @@ load_qcawifi() {
 
 	low_mem_system=$(is_low_mem_system)
 	if [ $low_mem_system = "true" ]; then
-		echo 1 > /proc/net/skb_recycler/flush
 		echo 1 > /proc/net/skb_recycler/max_skbs
 		echo 1 > /proc/net/skb_recycler/max_spare_skbs
 		append umac_args "low_mem_system=1"
