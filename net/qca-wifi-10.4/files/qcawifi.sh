@@ -180,6 +180,36 @@ config_low_targ_clkspeed() {
         esac
 }
 
+# configure tx queue fc_buf_max
+config_tx_fc_buf() {
+	local phy="$1"
+	local board_name
+	[ -f /tmp/sysinfo/board_name ] && {
+		board_name=$(cat /tmp/sysinfo/board_name)
+	}
+	memtotal=$(grep MemTotal /proc/meminfo | awk '{print $2}')
+
+	case "$board_name" in
+		ap-dk*)
+			if [ $memtotal -le 131072 ]; then
+				# 4MB tx queue max buffer size
+				iwpriv "$phy" fc_buf_max 4096
+				iwpriv "$phy" fc_q_max 512
+				iwpriv "$phy" fc_q_min 32
+			elif [ $memtotal -le 256000 ]; then
+				# 8MB tx queue max buffer size
+				iwpriv "$phy" fc_buf_max 8192
+				iwpriv "$phy" fc_q_max 1024
+				iwpriv "$phy" fc_q_min 64
+			fi
+				# default value from code memsize > 256MB
+		;;
+
+		*)
+		;;
+	esac
+}
+
 load_qcawifi() {
 	local umac_args
 	local adf_args
@@ -705,6 +735,8 @@ enable_qcawifi() {
 			esac
 		fi
 	fi
+
+	config_tx_fc_buf "$phy"
 
 	for vif in $vifs; do
 		local start_hostapd= vif_txpower= nosbeacon= wlanaddr=""
