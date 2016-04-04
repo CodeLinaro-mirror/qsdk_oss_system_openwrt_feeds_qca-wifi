@@ -389,6 +389,11 @@ disable_qcawifi() {
 		unload_qcawifi
 		return 1
 	fi
+	# If qrfs is disabled in enable_qcawifi(),need to enable it
+	if [ -f /var/qrfs_disabled_by_wifi ] && [ $(cat /var/qrfs_disabled_by_wifi) == 1 ]; then
+		echo "1" > /proc/qrfs/enable
+		echo "0" > /var/qrfs_disabled_by_wifi
+	fi
 
 	config_get phy "$device" phy
 
@@ -737,6 +742,14 @@ enable_qcawifi() {
 	fi
 
 	config_tx_fc_buf "$phy"
+
+	# Enable RPS and disable qrfs, if rxchainmask is 15 for some platforms
+	disable_qrfs_wifi=0
+	enable_rps_wifi=0
+	if [ $(iwpriv "$phy" get_rxchainmask | awk -F ':' '{ print $2 }') == 15 ]; then
+		disable_qrfs_wifi=1
+		enable_rps_wifi=1
+	fi
 
 	for vif in $vifs; do
 		local start_hostapd= vif_txpower= nosbeacon= wlanaddr=""
@@ -1483,11 +1496,20 @@ enable_qcawifi() {
 		txpower="${txpower:-$vif_txpower}"
 		[ -z "$txpower" ] || iwconfig "$ifname" txpower "${txpower%%.*}"
 
+		if [ $enable_rps_wifi == 1 ] && [ -f "/lib/update_system_params.sh" ]; then
+			. /lib/update_system_params.sh
+			enable_rps $ifname
+		fi
 
 	done
 
         config_get primaryradio "$device" primaryradio
         [ -n "$primaryradio" ] && iwpriv "$phy" primaryradio "${primaryradio}"
+
+	if [ $disable_qrfs_wifi == 1 ] && [ -f "/lib/update_system_params.sh" ]; then
+		. /lib/update_system_params.sh
+		disable_qrfs
+	fi
 
 	if [ -f "/lib/update_smp_affinity.sh" ]; then
 		. /lib/update_smp_affinity.sh
