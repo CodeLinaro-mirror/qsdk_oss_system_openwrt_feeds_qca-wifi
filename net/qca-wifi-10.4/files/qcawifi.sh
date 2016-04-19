@@ -279,6 +279,9 @@ load_qcawifi() {
 	config_get max_descs qcawifi max_descs
 	[ -n "$max_descs" ] && append umac_args "max_descs=$max_descs"
 
+	config_get max_peers qcawifi max_peers
+	[ -n "$max_peers" ] && append umac_args "max_peers=$max_peers"
+
 	config_get qwrap_enable qcawifi qwrap_enable
 	[ -n "$qwrap_enable" ] && append umac_args "qwrap_enable=$qwrap_enable"
 
