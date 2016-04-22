@@ -338,7 +338,8 @@ load_qcawifi() {
         [ -n "$enable_mesh_peer_cap_update" ] && append umac_args "enable_mesh_peer_cap_update=$enable_mesh_peer_cap_update"
     fi
 
-	for mod in $(cat /lib/wifi/qca-wifi-modules); do
+	for mod in $(cat /etc/modules.d/33-qca-wifi*); do
+
 		case ${mod} in
 			umac) [ -d /sys/module/${mod} ] || { \
 
@@ -367,9 +368,7 @@ load_qcawifi() {
 }
 
 unload_qcawifi() {
-	config_foreach disable_qcawifi wifi-device
-	sleep 3
-	for mod in $(cat /lib/wifi/qca-wifi-modules | sed '1!G;h;$!d'); do
+	for mod in $(cat /etc/modules.d/33-qca-wifi* | sed '1!G;h;$!d'); do
         case ${mod} in
             mem_manager) continue;
             esac
@@ -384,9 +383,12 @@ disable_qcawifi() {
 	local retval=0
 
 	echo "$DRIVERS disable radio $1" >/dev/console
+	find_qcawifi_phy "$device" ||  retval=1
 
-	find_qcawifi_phy "$device" || return 1
-
+	if [ $retval -ne 0 ]; then
+		unload_qcawifi
+		return 1
+	fi
 	# If qrfs is disabled in enable_qcawifi(),need to enable it
 	if [ -f /var/qrfs_disabled_by_wifi ] && [ $(cat /var/qrfs_disabled_by_wifi) == 1 ]; then
 		echo "1" > /proc/qrfs/enable
@@ -420,6 +422,9 @@ disable_qcawifi() {
 			}
 		}
 	done
+
+	nrvaps=$(find /sys/class/net/ -name 'ath*'|wc -l)
+	[ ${nrvaps} -gt 0 ] || unload_qcawifi
 
 	return 0
 }
