@@ -421,6 +421,9 @@ disable_qcawifi() {
 				unbridge "$dev"
 				wlanconfig "$dev" destroy
 			}
+			[ -f /var/run/hostapd_cred_${device}.bin ] && { \
+				rm /var/run/hostapd_cred_${device}.bin
+			}
 		}
 	done
 
@@ -429,6 +432,7 @@ disable_qcawifi() {
 
 enable_qcawifi() {
 	local device="$1"
+	local count=0
 	echo "$DRIVERS: enable radio $1" >/dev/console
 
 	load_qcawifi
@@ -757,6 +761,28 @@ enable_qcawifi() {
 		disable_qrfs_wifi=1
 		enable_rps_wifi=1
 	fi
+
+	for vif in $vifs; do
+		local start_hostapd=
+		config_get mode "$vif" mode
+		config_get enc "$vif" encryption "none"
+
+		case "$enc" in
+			mixed*|psk*|wpa*|8021x)
+				start_hostapd=1
+				config_get key "$vif" key
+			;;
+		esac
+
+		case "$mode" in
+			ap|wrap)
+				if [ -n "$start_hostapd" ] && [ $count -lt 2 ] && eval "type hostapd_config_multi_cred" 2>/dev/null >/dev/null; then
+					hostapd_config_multi_cred "$vif" 
+					count=$(($count + 1))
+				fi
+	  			;;
+                esac
+	done
 
 	for vif in $vifs; do
 		local start_hostapd= vif_txpower= nosbeacon= wlanaddr=""
