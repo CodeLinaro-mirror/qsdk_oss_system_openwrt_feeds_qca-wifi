@@ -1732,6 +1732,7 @@ detect_qcawifi() {
 	olcfg_ac=0
 	nss_olcfg=0
 	nss_ol_num=0
+	reload=0
 	load_qcawifi
 	config_load wireless
 	while :; do
@@ -1772,7 +1773,9 @@ detect_qcawifi() {
 				;;
 			esac
 		fi
-
+		echo $nss_olcfg >/lib/wifi/wifi_nss_olcfg
+		echo $nss_ol_num >/lib/wifi/wifi_nss_olnum
+		reload=1
 		cat <<EOF
 config wifi-device  wifi$devidx
 	option type	qcawifi
@@ -1793,8 +1796,8 @@ EOF
 	devidx=$(($devidx + 1))
 	done
 
-if [ $nss_olcfg != 0 ]; then
-	echo $nss_olcfg >/lib/wifi/wifi_nss_olcfg
-	echo $nss_ol_num >/lib/wifi/wifi_nss_olnum
-fi
+	if [ $reload == 1 ]; then
+		unload_qcawifi
+		load_qcawifi
+	fi
 }
