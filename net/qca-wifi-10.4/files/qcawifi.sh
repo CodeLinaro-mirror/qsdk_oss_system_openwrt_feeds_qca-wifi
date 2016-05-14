@@ -1733,6 +1733,7 @@ detect_qcawifi() {
 	nss_olcfg=0
 	nss_ol_num=0
 	reload=0
+	sleep 3
 	load_qcawifi
 	config_load wireless
 	while :; do
