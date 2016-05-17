@@ -725,6 +725,9 @@ enable_qcawifi() {
         config_get delay_stavapup "$device" delay_stavapup
         [ -n "$delay_stavapup" ] && iwpriv "$phy" delay_stavapup "${delay_stavapup}"
 
+        config_get tid_override_queue_map "$device" tid_override_queue_map
+        [ -n "$tid_override_queue_map" ] && iwpriv "$phy" queue_map "${tid_override_queue_map}"
+
 	if [ -f /lib/wifi/wifi_nss_olcfg ]; then
 		nss_wifi_olcfg="$(cat /lib/wifi/wifi_nss_olcfg)"
 		if [ $nss_wifi_olcfg != 0 ]; then
