@@ -370,6 +370,7 @@ load_qcawifi() {
 }
 
 unload_qcawifi() {
+	config_load wireless
 	config_foreach disable_qcawifi wifi-device
 	sleep 3
 	for mod in $(cat /lib/wifi/qca-wifi-modules | sed '1!G;h;$!d'); do
