@@ -389,7 +389,7 @@ disable_qcawifi() {
 
 	echo "$DRIVERS disable radio $1" >/dev/console
 
-	find_qcawifi_phy "$device" || return 1
+	find_qcawifi_phy "$device" >/dev/null || return 1
 
 	# If qrfs is disabled in enable_qcawifi(),need to enable it
 	if [ -f /var/qrfs_disabled_by_wifi ] && [ $(cat /var/qrfs_disabled_by_wifi) == 1 ]; then
