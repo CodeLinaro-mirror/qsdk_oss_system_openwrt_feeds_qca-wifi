@@ -1802,7 +1802,7 @@ EOF
 	done
 
 	if [ $reload == 1 ]; then
-		unload_qcawifi
-		load_qcawifi
+		unload_qcawifi > /dev/null
+		load_qcawifi > /dev/null
 	fi
 }
