@@ -214,6 +214,8 @@ load_qcawifi() {
 	local umac_args
 	local adf_args
         local cfg_low_targ_clkspeed
+	local qca_da_needed=0
+	local device
 	local board_name
         [ -f /tmp/sysinfo/board_name ] && {
                 board_name=$(cat /tmp/sysinfo/board_name)
@@ -377,6 +379,22 @@ load_qcawifi() {
 
 		esac
 	done
+
+       # Remove DA modules, if no DA chipset found
+	for device in $(ls -d /sys/class/net/wifi* 2>&-); do
+		[[ -f $device/5g_maxchwidth ]] || {
+			qca_da_needed=1
+			break
+		}
+	done
+	if [ $qca_da_needed -eq 0 ]; then
+		rmmod ath_pktlog > /dev/null 2> /dev/null
+		rmmod qca_da > /dev/null 2> /dev/null
+		rmmod ath_dev > /dev/null 2> /dev/null
+		rmmod hst_tx99 > /dev/null 2> /dev/null
+		rmmod ath_rate_atheros > /dev/null 2> /dev/null
+		rmmod ath_hal > /dev/null 2> /dev/null
+	fi
 }
 
 unload_qcawifi() {
