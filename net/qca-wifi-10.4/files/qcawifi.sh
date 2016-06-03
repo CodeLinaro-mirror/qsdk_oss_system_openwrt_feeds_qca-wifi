@@ -1577,6 +1577,9 @@ enable_qcawifi() {
         config_get primaryradio "$device" primaryradio
         [ -n "$primaryradio" ] && iwpriv "$phy" primaryradio "${primaryradio}"
 
+        config_get CSwOpts "$device" CSwOpts
+        [ -n "$CSwOpts" ] && iwpriv "$phy" CSwOpts "${CSwOpts}"
+
 	if [ $disable_qrfs_wifi == 1 ] && [ -f "/lib/update_system_params.sh" ]; then
 		. /lib/update_system_params.sh
 		disable_qrfs
