@@ -828,6 +828,30 @@ enable_qcawifi() {
 		config_get mode "$vif" mode
 		wlanmode=$mode
 
+		if [ -f /sys/class/net/$device/ciphercaps ]
+		then
+			case "$enc" in
+				*gcmp*)
+					echo "enc:GCMP" >&2
+					cat /sys/class/net/$device/ciphercaps | grep -i "gcmp"
+					if [ $? -ne 0 ]
+					then
+						echo "enc:GCMP is Not Supported on Radio" >&2
+						continue
+					fi
+					;;
+				*ccmp-256*)
+					echo "enc:CCMP-256" >&2
+					cat /sys/class/net/$device/ciphercaps | grep -i "ccmp-256"
+					if [ $? -ne 0 ]
+					then
+						echo "enc:CCMP-256 is Not Supported on Radio" >&2
+						continue
+					fi
+					;;
+			esac
+		fi
+
 		[ "$wlanmode" = "ap_monitor" ] && wlanmode="specialvap"
 		[ "$wlanmode" = "ap_smart_monitor" ] && wlanmode="smart_monitor"
 		[ "$wlanmode" = "ap_lp_iot" ] && wlanmode="lp_iot_mode"
