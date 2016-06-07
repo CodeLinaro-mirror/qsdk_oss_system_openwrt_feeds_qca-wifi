@@ -211,6 +211,7 @@ config_tx_fc_buf() {
 }
 
 load_qcawifi() {
+	lock /var/run/wifilock
 	local umac_args
 	local adf_args
         local cfg_low_targ_clkspeed
@@ -358,6 +359,7 @@ load_qcawifi() {
 			umac) [ -d /sys/module/${mod} ] || { \
 
 				insmod ${mod} ${umac_args} || { \
+					lock -u /var/run/wifilock
 					unload_qcawifi
 					return 1
 				}
@@ -365,6 +367,7 @@ load_qcawifi() {
 
 			adf) [ -d /sys/module/${mod} ] || { \
 				insmod ${mod} ${adf_args} || { \
+					lock -u /var/run/wifilock
 					unload_qcawifi
 					return 1
 				}
@@ -372,6 +375,7 @@ load_qcawifi() {
 
 			*) [ -d /sys/module/${mod} ] || { \
 				insmod ${mod} || { \
+					lock -u /var/run/wifilock
 					unload_qcawifi
 					return 1
 				}
@@ -388,6 +392,7 @@ load_qcawifi() {
 		}
 	done
 	if [ $qca_da_needed -eq 0 ]; then
+	        echo "No Direct-Attach chipsets found." >/dev/console
 		rmmod ath_pktlog > /dev/null 2> /dev/null
 		rmmod qca_da > /dev/null 2> /dev/null
 		rmmod ath_dev > /dev/null 2> /dev/null
@@ -395,18 +400,21 @@ load_qcawifi() {
 		rmmod ath_rate_atheros > /dev/null 2> /dev/null
 		rmmod ath_hal > /dev/null 2> /dev/null
 	fi
+	lock -u /var/run/wifilock
 }
 
 unload_qcawifi() {
 	config_load wireless
 	config_foreach disable_qcawifi wifi-device
 	sleep 3
+	lock /var/run/wifilock
 	for mod in $(cat /lib/wifi/qca-wifi-modules | sed '1!G;h;$!d'); do
         case ${mod} in
             mem_manager) continue;
             esac
 		[ -d /sys/module/${mod} ] && rmmod ${mod}
 	done
+	lock -u /var/run/wifilock
 }
 
 
@@ -419,6 +427,7 @@ disable_qcawifi() {
 
 	find_qcawifi_phy "$device" >/dev/null || return 1
 
+	lock /var/run/wifilock
 	# If qrfs is disabled in enable_qcawifi(),need to enable it
 	if [ -f /var/qrfs_disabled_by_wifi ] && [ $(cat /var/qrfs_disabled_by_wifi) == 1 ]; then
 		echo "1" > /proc/qrfs/enable
@@ -456,6 +465,7 @@ disable_qcawifi() {
 		}
 	done
 
+	lock -u /var/run/wifilock
 	return 0
 }
 
@@ -485,7 +495,7 @@ enable_qcawifi() {
 			;;
 		esac
 	fi
-
+	lock /var/run/wifilock
 	config_get channel "$device" channel
 	config_get vifs "$device" vifs
 	config_get txpower "$device" txpower
@@ -809,7 +819,7 @@ enable_qcawifi() {
 		case "$mode" in
 			ap|wrap)
 				if [ -n "$start_hostapd" ] && [ $count -lt 2 ] && eval "type hostapd_config_multi_cred" 2>/dev/null >/dev/null; then
-					hostapd_config_multi_cred "$vif" 
+					hostapd_config_multi_cred "$vif"
 					count=$(($count + 1))
 				fi
 	  			;;
@@ -1580,6 +1590,7 @@ enable_qcawifi() {
 		. /lib/update_smp_affinity.sh
 		config_foreach enable_smp_affinity_wifi wifi-device
 	fi
+	lock -u /var/run/wifilock
 }
 
 setup_wps_enhc_device() {
