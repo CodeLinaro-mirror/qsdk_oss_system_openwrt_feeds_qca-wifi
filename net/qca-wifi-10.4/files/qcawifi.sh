@@ -393,7 +393,6 @@ load_qcawifi() {
 	done
 	if [ $qca_da_needed -eq 0 ]; then
 	        echo "No Direct-Attach chipsets found." >/dev/console
-		rmmod ath_pktlog > /dev/null 2> /dev/null
 		rmmod qca_da > /dev/null 2> /dev/null
 		rmmod ath_dev > /dev/null 2> /dev/null
 		rmmod hst_tx99 > /dev/null 2> /dev/null
