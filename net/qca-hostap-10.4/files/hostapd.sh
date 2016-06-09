@@ -774,6 +774,12 @@ hostapd_setup_vif() {
 	local driver="$1" && shift
 	local no_nconfig
 	local ifname device channel hwmode
+	local fst_disabled
+	local fst_iface1
+	local fst_iface2
+	local fst_group_id
+	local fst_priority1
+	local fst_priority2
 
 	hostapd_cfg=
 
@@ -796,6 +802,25 @@ hostapd_setup_vif() {
 
 	hostapd_set_log_options hostapd_cfg "$device"
 	hostapd_set_bss_options hostapd_cfg "$vif"
+
+	config_load fst && {
+		config_get fst_disabled config disabled
+		config_get fst_iface1 config interface1
+		config_get fst_iface2 config interface2
+		config_get fst_group_id config mux_interface
+		config_get fst_priority1 config interface1_priority
+		config_get fst_priority2 config interface2_priority
+
+		if [ $fst_disabled -eq 0 ]; then
+			if [ "$ifname" == $fst_iface1 ] ; then
+				append hostapd_cfg "fst_group_id=$fst_group_id" "$N"
+				append hostapd_cfg "fst_priority=$fst_priority1" "$N"
+			elif [ "$ifname" == $fst_iface2 ] ; then
+				append hostapd_cfg "fst_group_id=$fst_group_id" "$N"
+				append hostapd_cfg "fst_priority=$fst_priority2" "$N"
+			fi
+		fi
+	}
 
 	case "$hwmode" in
 		*bg|*gdt|*gst|*fh) hwmode=g;;
