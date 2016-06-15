@@ -881,4 +881,12 @@ EOF
 
 hostapd_common_cleanup() {
 	killall hostapd wpa_supplicant
+	if [ -f "/var/run/wpa_supplicant-global.pid" ]
+	then
+		rm /var/run/wpa_supplicant-global.pid
+	fi
+	if [ -f "/var/run/hostapd-global.pid" ]
+	then
+		rm /var/run/hostapd-global.pid
+	fi
 }
