@@ -373,6 +373,16 @@ load_qcawifi() {
 				}
 			};;
 
+			qca_da|ath_dev|hst_tx99|ath_rate_atheros|ath_hal) [ -f /tmp/no_qca_da ] || { \
+				[ -d /sys/module/${mod} ] || { \
+					insmod ${mod} || { \
+						lock -u /var/run/wifilock
+						unload_qcawifi
+						return 1
+					}
+				}
+			};;
+
 			*) [ -d /sys/module/${mod} ] || { \
 				insmod ${mod} || { \
 					lock -u /var/run/wifilock
@@ -391,13 +401,17 @@ load_qcawifi() {
 			break
 		}
 	done
+
 	if [ $qca_da_needed -eq 0 ]; then
-	        echo "No Direct-Attach chipsets found." >/dev/console
-		rmmod qca_da > /dev/null 2> /dev/null
-		rmmod ath_dev > /dev/null 2> /dev/null
-		rmmod hst_tx99 > /dev/null 2> /dev/null
-		rmmod ath_rate_atheros > /dev/null 2> /dev/null
-		rmmod ath_hal > /dev/null 2> /dev/null
+		if [ ! -f /tmp/no_qca_da ]; then
+			echo "No Direct-Attach chipsets found." >/dev/console
+			rmmod qca_da > /dev/null 2> /dev/null
+			rmmod ath_dev > /dev/null 2> /dev/null
+			rmmod hst_tx99 > /dev/null 2> /dev/null
+			rmmod ath_rate_atheros > /dev/null 2> /dev/null
+			rmmod ath_hal > /dev/null 2> /dev/null
+			cat "1" > /tmp/no_qca_da
+		fi
 	fi
 	lock -u /var/run/wifilock
 }
