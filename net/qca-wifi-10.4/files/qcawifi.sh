@@ -1212,6 +1212,9 @@ enable_qcawifi() {
 		config_get rxcorrection "$vif" rxcorrection
 		[ -n "$rxcorrection" ] && iwpriv "$ifname" rxcorrection "$rxcorrection"
 
+                config_get vsp_enable "$vif" vsp_enable
+                [ -n "$vsp_enable" ] && iwpriv "$ifname" vsp_enable "$vsp_enable"
+
 		config_get ssid "$vif" ssid
                 [ -n "$ssid" ] && {
                         iwconfig "$ifname" essid on
