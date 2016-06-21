@@ -1507,6 +1507,9 @@ enable_qcawifi() {
 		config_get rept_spl  "$vif" rept_spl
 		[ -n "$rept_spl" ] && iwpriv "$ifname" rept_spl "$rept_spl"
 
+		config_get cactimeout  "$vif" cactimeout
+		[ -n "$cactimeout" ] && iwpriv "$ifname" set_cactimeout "$cactimeout"
+
 		local net_cfg bridge
 		net_cfg="$(find_net_config "$vif")"
 		[ -z "$net_cfg" -o "$isolate" = 1 -a "$mode" = "wrap" ] || {
