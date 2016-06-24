@@ -1776,7 +1776,7 @@ post_qcawifi() {
 
 	case "${action}" in
 		enable)
-			local icm_enable qwrap_enable
+			local icm_enable qwrap_enable lowi_enable
 
 			# Run a single hostapd instance for all the radio's
 			# Enables WPS VAP TIE feature
@@ -1801,7 +1801,11 @@ post_qcawifi() {
 				wpc_setup
 			}
 
-			eval "type lowi_setup" >/dev/null 2>&1 && lowi_setup
+			config_get_bool lowi_enable lowi enable 0
+			[ ${lowi_enable} -gt 0 ] && \
+				eval "type lowi_setup" >/dev/null 2>&1 && {
+				lowi_setup
+			}
 
 			eval "type qwrap_setup" >/dev/null 2>&1 && qwrap_setup && disable_qcawifi
 
