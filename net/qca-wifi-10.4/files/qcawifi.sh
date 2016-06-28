@@ -1907,3 +1907,9 @@ EOF
 		load_qcawifi > /dev/null
 	fi
 }
+
+# Handle traps here
+trap_qcawifi() {
+	# Release any locks taken
+	lock -u /var/run/wifilock
+}
