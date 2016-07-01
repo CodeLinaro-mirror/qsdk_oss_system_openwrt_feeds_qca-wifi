@@ -1646,6 +1646,7 @@ enable_qcawifi() {
 	fi
 
 	if [ -f "/lib/update_smp_affinity.sh" ]; then
+		config_load wireless
 		. /lib/update_smp_affinity.sh
 		config_foreach enable_smp_affinity_wifi wifi-device
 	fi
