@@ -214,13 +214,10 @@ load_qcawifi() {
 	lock /var/run/wifilock
 	local umac_args
 	local qdf_args
+	local ol_args
         local cfg_low_targ_clkspeed
 	local qca_da_needed=0
 	local device
-	local board_name
-        [ -f /tmp/sysinfo/board_name ] && {
-                board_name=$(cat /tmp/sysinfo/board_name)
-        }
 
 	low_mem_system=$(is_low_mem_system)
 	if [ $low_mem_system = "true" ]; then
@@ -230,31 +227,31 @@ load_qcawifi() {
 	fi
 
 	config_get_bool testmode qcawifi testmode
-	[ -n "$testmode" ] && append umac_args "testmode=$testmode"
+	[ -n "$testmode" ] && append ol_args "testmode=$testmode"
 
 	config_get vow_config qcawifi vow_config
-	[ -n "$vow_config" ] && append umac_args "vow_config=$vow_config"
+	[ -n "$vow_config" ] && append ol_args "vow_config=$vow_config"
 
 	config_get ol_bk_min_free qcawifi ol_bk_min_free
-	[ -n "$ol_bk_min_free" ] && append umac_args "OL_ACBKMinfree=$ol_bk_min_free"
+	[ -n "$ol_bk_min_free" ] && append ol_args "OL_ACBKMinfree=$ol_bk_min_free"
 
 	config_get ol_be_min_free qcawifi ol_be_min_free
-	[ -n "$ol_be_min_free" ] && append umac_args "OL_ACBEMinfree=$ol_be_min_free"
+	[ -n "$ol_be_min_free" ] && append ol_args "OL_ACBEMinfree=$ol_be_min_free"
 
 	config_get ol_vi_min_free qcawifi ol_vi_min_free
-	[ -n "$ol_vi_min_free" ] && append umac_args "OL_ACVIMinfree=$ol_vi_min_free"
+	[ -n "$ol_vi_min_free" ] && append ol_args "OL_ACVIMinfree=$ol_vi_min_free"
 
 	config_get ol_vo_min_free qcawifi ol_vo_min_free
-	[ -n "$ol_vo_min_free" ] && append umac_args "OL_ACVOMinfree=$ol_vo_min_free"
+	[ -n "$ol_vo_min_free" ] && append ol_args "OL_ACVOMinfree=$ol_vo_min_free"
 
 	config_get_bool ar900b_emu qcawifi ar900b_emu
-	[ -n "$ar900b_emu" ] && append umac_args "ar900b_emu=$ar900b_emu"
+	[ -n "$ar900b_emu" ] && append ol_args "ar900b_emu=$ar900b_emu"
 
 	config_get frac qcawifi frac
-	[ -n "$frac" ] && append umac_args "frac=$frac"
+	[ -n "$frac" ] && append ol_args "frac=$frac"
 
 	config_get intval qcawifi intval
-	[ -n "$intval" ] && append umac_args "intval=$intval"
+	[ -n "$intval" ] && append ol_args "intval=$intval"
 
 	config_get atf_mode qcawifi atf_mode
 	[ -n "$atf_mode" ] && append umac_args "atf_mode=$atf_mode"
@@ -269,51 +266,51 @@ load_qcawifi() {
         [ -n "$atf_max_vdevs" ] && append umac_args "atf_max_vdevs=$atf_max_vdevs"
 
 	config_get fw_dump_options qcawifi fw_dump_options
-	[ -n "$fw_dump_options" ] && append umac_args "fw_dump_options=$fw_dump_options"
+	[ -n "$fw_dump_options" ] && append ol_args "fw_dump_options=$fw_dump_options"
 
 	config_get enableuartprint qcawifi enableuartprint
-	[ -n "$enableuartprint" ] && append umac_args "enableuartprint=$enableuartprint"
+	[ -n "$enableuartprint" ] && append ol_args "enableuartprint=$enableuartprint"
 
 	config_get ar900b_20_targ_clk qcawifi ar900b_20_targ_clk
-	[ -n "$ar900b_20_targ_clk" ] && append umac_args "ar900b_20_targ_clk=$ar900b_20_targ_clk"
+	[ -n "$ar900b_20_targ_clk" ] && append ol_args "ar900b_20_targ_clk=$ar900b_20_targ_clk"
 
 	config_get qca9888_20_targ_clk qcawifi qca9888_20_targ_clk
-	[ -n "$qca9888_20_targ_clk" ] && append umac_args "qca9888_20_targ_clk=$qca9888_20_targ_clk"
+	[ -n "$qca9888_20_targ_clk" ] && append ol_args "qca9888_20_targ_clk=$qca9888_20_targ_clk"
 
         cfg_low_targ_clkspeed=$(config_low_targ_clkspeed)
-        [ -z "$qca9888_20_targ_clk" ] && [ $cfg_low_targ_clkspeed = "true" ] && append umac_args "qca9888_20_targ_clk=300000000"
+        [ -z "$qca9888_20_targ_clk" ] && [ $cfg_low_targ_clkspeed = "true" ] && append ol_args "qca9888_20_targ_clk=300000000"
 
 	config_get max_descs qcawifi max_descs
-	[ -n "$max_descs" ] && append umac_args "max_descs=$max_descs"
+	[ -n "$max_descs" ] && append ol_args "max_descs=$max_descs"
 
 	config_get max_peers qcawifi max_peers
-	[ -n "$max_peers" ] && append umac_args "max_peers=$max_peers"
+	[ -n "$max_peers" ] && append ol_args "max_peers=$max_peers"
 
 	config_get qwrap_enable qcawifi qwrap_enable
-	[ -n "$qwrap_enable" ] && append umac_args "qwrap_enable=$qwrap_enable"
+	[ -n "$qwrap_enable" ] && append ol_args "qwrap_enable=$qwrap_enable"
 
 	config_get otp_mod_param qcawifi otp_mod_param
-	[ -n "$otp_mod_param" ] && append umac_args "otp_mod_param=$otp_mod_param"
+	[ -n "$otp_mod_param" ] && append ol_args "otp_mod_param=$otp_mod_param"
 
 	config_get max_active_peers qcawifi max_active_peers
-	[ -n "$max_active_peers" ] && append umac_args "max_active_peers=$max_active_peers"
+	[ -n "$max_active_peers" ] && append ol_args "max_active_peers=$max_active_peers"
 
 	config_get enable_smart_antenna qcawifi enable_smart_antenna
-	[ -n "$enable_smart_antenna" ] && append umac_args "enable_smart_antenna=$enable_smart_antenna"
+	[ -n "$enable_smart_antenna" ] && append ol_args "enable_smart_antenna=$enable_smart_antenna"
 
 	config_get nss_wifi_olcfg qcawifi nss_wifi_olcfg
 	if [ -n "$nss_wifi_olcfg" ]; then
-		append umac_args "nss_wifi_olcfg=$nss_wifi_olcfg"
+		append ol_args "nss_wifi_olcfg=$nss_wifi_olcfg"
 	elif [ -f /lib/wifi/wifi_nss_olcfg ]; then
 		nss_wifi_olcfg="$(cat /lib/wifi/wifi_nss_olcfg)"
-		[ $nss_wifi_olcfg != 0 ] && append umac_args "nss_wifi_olcfg=$nss_wifi_olcfg"
+		[ $nss_wifi_olcfg != 0 ] && append ol_args "nss_wifi_olcfg=$nss_wifi_olcfg"
 	fi
 
 	config_get max_clients qcawifi max_clients
-	[ -n "$max_clients" ] && append umac_args "max_clients=$max_clients"
+	[ -n "$max_clients" ] && append ol_args "max_clients=$max_clients"
 
 	config_get max_vaps qcawifi max_vaps
-	[ -n "$max_vaps" ] && append umac_args "max_vaps=$max_vaps"
+	[ -n "$max_vaps" ] && append ol_args "max_vaps=$max_vaps"
 
 	config_get enable_smart_antenna_da qcawifi enable_smart_antenna_da
 	[ -n "$enable_smart_antenna_da" ] && append umac_args "enable_smart_antenna_da=$enable_smart_antenna_da"
@@ -336,10 +333,10 @@ load_qcawifi() {
 	fi
 
 	config_get lteu_support qcawifi lteu_support
-	[ -n "$lteu_support" ] && append umac_args "lteu_support=$lteu_support"
+	[ -n "$lteu_support" ] && append ol_args "lteu_support=$lteu_support"
 
 	config_get enable_mesh_support qcawifi enable_mesh_support
-	[ -n "$enable_mesh_support" ] && append umac_args "enable_mesh_support=$enable_mesh_support"
+	[ -n "$enable_mesh_support" ] && append ol_args "enable_mesh_support=$enable_mesh_support"
 
 
     if [ -n "$enable_mesh_support" ]
@@ -347,12 +344,6 @@ load_qcawifi() {
         config_get enable_mesh_peer_cap_update qcawifi enable_mesh_peer_cap_update
         [ -n "$enable_mesh_peer_cap_update" ] && append umac_args "enable_mesh_peer_cap_update=$enable_mesh_peer_cap_update"
     fi
-# The internal direct attach radio should always be wifi0
-	case "$board_name" in
-                ap152 | ap147 | ap151 | ap135 | ap137)
-			append umac_args "wifi_start_idx=1"
-		;;
-	esac
 
 	for mod in $(cat /lib/wifi/qca-wifi-modules); do
 		case ${mod} in
@@ -367,6 +358,15 @@ load_qcawifi() {
 
 			qdf) [ -d /sys/module/${mod} ] || { \
 				insmod ${mod} ${qdf_args} || { \
+					lock -u /var/run/wifilock
+					unload_qcawifi
+					return 1
+				}
+			};;
+
+			qca_ol) [ -d /sys/module/${mod} ] || { \
+
+				insmod ${mod} ${ol_args} || { \
 					lock -u /var/run/wifilock
 					unload_qcawifi
 					return 1
