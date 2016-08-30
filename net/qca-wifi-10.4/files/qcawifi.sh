@@ -213,7 +213,7 @@ config_tx_fc_buf() {
 load_qcawifi() {
 	lock /var/run/wifilock
 	local umac_args
-	local adf_args
+	local qdf_args
         local cfg_low_targ_clkspeed
 	local qca_da_needed=0
 	local device
@@ -319,7 +319,7 @@ load_qcawifi() {
 	[ -n "$enable_smart_antenna_da" ] && append umac_args "enable_smart_antenna_da=$enable_smart_antenna_da"
 
 	config_get prealloc_disabled qcawifi prealloc_disabled
-	[ -n "$prealloc_disabled" ] && append adf_args "prealloc_disabled=$prealloc_disabled"
+	[ -n "$prealloc_disabled" ] && append qdf_args "prealloc_disabled=$prealloc_disabled"
 
 	if [ -n "$nss_wifi_olcfg" ] && [ "$nss_wifi_olcfg" != "0" ]; then
 		sysctl dev.nss.n2hcfg.n2h_high_water_core0 >/dev/null 2>/dev/null
@@ -365,8 +365,8 @@ load_qcawifi() {
 				}
 			};;
 
-			adf) [ -d /sys/module/${mod} ] || { \
-				insmod ${mod} ${adf_args} || { \
+			qdf) [ -d /sys/module/${mod} ] || { \
+				insmod ${mod} ${qdf_args} || { \
 					lock -u /var/run/wifilock
 					unload_qcawifi
 					return 1
