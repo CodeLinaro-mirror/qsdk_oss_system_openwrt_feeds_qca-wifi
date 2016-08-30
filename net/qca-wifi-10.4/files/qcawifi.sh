@@ -971,6 +971,15 @@ enable_qcawifi() {
 		config_get_bool hidden "$vif" hidden 0
 		iwpriv "$ifname" hide_ssid "$hidden"
 
+                config_get_bool dynamicbeacon "$vif" dynamicbeacon 0
+                [ $hidden = 1 ] && iwpriv "$ifname" dynamicbeacon "$dynamicbeacon"
+
+                config_get db_rssi_thr "$vif" db_rssi_thr
+                [ -n "$db_rssi_thr" ] && iwpriv "$ifname" db_rssi_thr "$db_rssi_thr"
+
+                config_get db_timeout "$vif" db_timeout
+                [ -n "$db_timeout" ] && iwpriv "$ifname" db_timeout "$db_timeout"
+
 		config_get_bool shortgi "$vif" shortgi 1
 		[ -n "$shortgi" ] && iwpriv "$ifname" shortgi "${shortgi}"
 
