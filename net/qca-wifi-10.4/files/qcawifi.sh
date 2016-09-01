@@ -784,6 +784,12 @@ enable_qcawifi() {
         config_get no_vlan "$device" no_vlan
         [ -n "$no_vlan" ] && iwpriv "$phy" no_vlan "${no_vlan}"
 
+        config_get discon_time qcawifi discon_time 10
+        [ -n "$discon_time" ] && iwpriv "$phy" discon_time "${discon_time}"
+
+        config_get reconfig_time qcawifi reconfig_time 60
+        [ -n "$reconfig_time" ] && iwpriv "$phy" reconfig_time "${reconfig_time}"
+
 	if [ -f /lib/wifi/wifi_nss_olcfg ]; then
 		nss_wifi_olcfg="$(cat /lib/wifi/wifi_nss_olcfg)"
 		if [ $nss_wifi_olcfg != 0 ]; then
@@ -1516,6 +1522,12 @@ enable_qcawifi() {
 		config_get cactimeout  "$vif" cactimeout
 		[ -n "$cactimeout" ] && iwpriv "$ifname" set_cactimeout "$cactimeout"
 
+                config_get global_wds qcawifi global_wds
+
+                if [ $global_wds -ne 0 ]; then
+                     iwpriv "$ifname" athnewind 1
+                fi
+
 		local net_cfg bridge
 		net_cfg="$(find_net_config "$vif")"
 		[ -z "$net_cfg" -o "$isolate" = 1 -a "$mode" = "wrap" ] || {
@@ -1777,8 +1789,13 @@ pre_qcawifi() {
 			[ ! -f /etc/init.d/mcsd ] || /etc/init.d/mcsd stop
 			[ ! -f /etc/init.d/wsplcd ] || /etc/init.d/wsplcd stop
 
-			rm -f /var/run/wifi-wps-enhc-extn.conf
-			[ -r /var/run/wifi-wps-enhc-extn.pid ] && kill "$(cat "/var/run/wifi-wps-enhc-extn.pid")"
+                       rm -f /var/run/wifi-wps-enhc-extn.conf
+                       [ -r /var/run/wifi-wps-enhc-extn.pid ] && kill "$(cat "/var/run/wifi-wps-enhc-extn.pid")"
+
+			rm -f /var/run/iface_mgr.conf
+			[ -r /var/run/iface_mgr.pid ] && kill "$(cat "/var/run/iface_mgr.pid")"
+                        rm -f /var/run/iface_mgr.pid
+
 		;;
 	esac
 }
@@ -1832,6 +1849,14 @@ post_qcawifi() {
 				rm -f /var/run/wifi-wps-enhc-extn.conf
 				setup_wps_enhc
 			}
+
+			config_get global_wds qcawifi global_wds 0
+			[ $global_wds -gt 0 ] && { \
+                                rm -f /etc/ath/iface_mgr.conf
+                                rm -f /var/run/iface_mgr.pid
+                                iface_mgr_setup
+                        }
+
 		;;
 	esac
 }
