@@ -1908,7 +1908,6 @@ detect_qcawifi() {
 					if [ $olcfg_ng == 0 ]; then
 						olcfg_ng=1
 						nss_olcfg=$(($nss_olcfg|$((1<<$devidx))))
-						nss_olcfg=$(($nss_olcfg | ($olcfg_ng << (16 + $devidx))))
 						nss_ol_num=$(($nss_ol_num + 1))
 					fi
 				;;
