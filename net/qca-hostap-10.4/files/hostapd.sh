@@ -666,6 +666,7 @@ hostapd_get_vif_name () {
 	config_cb() {
 		local type="$1"
 		local section="$2"
+		local index="$(cat /sys/class/ieee80211/$phy/index)"
 
 		# section start
 		case "$type" in
@@ -684,9 +685,9 @@ hostapd_get_vif_name () {
 				config_get vifs "$device" vifs
 				append vifs "$CONFIG_SECTION"
 				config_set "$device" vifs "$vifs"
-				config_set "$device" phy "$phy"
 				for vif_interface in $vifs; do
-					[ "$device" = "radio0" ] && {
+					[ "$device" == "radio$index" ] && {
+						config_set "$device" phy "$phy"
 						vif=$vif_interface
 						config_get_bool hidden "$vif" hidden 0
 						append "$var" "ignore_broadcast_ssid=$hidden" "$N"
