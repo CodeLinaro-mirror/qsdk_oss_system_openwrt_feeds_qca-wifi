@@ -790,6 +790,9 @@ enable_qcawifi() {
         config_get reconfig_time qcawifi reconfig_time 60
         [ -n "$reconfig_time" ] && iwpriv "$phy" reconfig_time "${reconfig_time}"
 
+        config_get alwaysprimary qcawifi alwaysprimary
+        [ -n "$alwaysprimary" ] && iwpriv "$phy" alwaysprimary "${alwaysprimary}"
+
 	if [ -f /lib/wifi/wifi_nss_olcfg ]; then
 		nss_wifi_olcfg="$(cat /lib/wifi/wifi_nss_olcfg)"
 		if [ $nss_wifi_olcfg != 0 ]; then
@@ -1673,6 +1676,13 @@ enable_qcawifi() {
         config_get CSwOpts "$device" CSwOpts
         [ -n "$CSwOpts" ] && iwpriv "$phy" CSwOpts "${CSwOpts}"
 
+        config_get fast_lane "$device" fast_lane
+        [ -n "$fast_lane" ] && iwpriv "$phy" fast_lane "${fast_lane}"
+
+        if [ $fast_lane -ne 0 ]; then
+            iwpriv "$ifname" athnewind 1
+        fi
+
 	if [ $disable_qrfs_wifi == 1 ] && [ -f "/lib/update_system_params.sh" ]; then
 		. /lib/update_system_params.sh
 		disable_qrfs
@@ -1859,12 +1869,9 @@ post_qcawifi() {
 				setup_wps_enhc
 			}
 
-			config_get global_wds qcawifi global_wds 0
-			[ $global_wds -gt 0 ] && { \
-                                rm -f /etc/ath/iface_mgr.conf
-                                rm -f /var/run/iface_mgr.pid
-                                iface_mgr_setup
-                        }
+                        rm -f /etc/ath/iface_mgr.conf
+                        rm -f /var/run/iface_mgr.pid
+                        iface_mgr_setup
 
 		;;
 	esac
