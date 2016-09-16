@@ -1147,6 +1147,12 @@ enable_qcawifi() {
 		config_get wnm "$vif" wnm
 		[ -n "$wnm" ] && iwpriv "$ifname" wnm "$wnm"
 
+		config_get mbo "$vif" mbo
+		[ -n "$mbo" ] && iwpriv "$ifname" mbo "$mbo"
+
+		config_get oce "$vif" oce
+		[ -n "$oce" ] && iwpriv "$ifname" oce "$oce"
+
 		config_get ampdu "$vif" ampdu
 		[ -n "$ampdu" ] && iwpriv "$ifname" ampdu "$ampdu"
 
