@@ -1556,6 +1556,16 @@ enable_qcawifi() {
                      iwpriv "$ifname" athnewind 1
                 fi
 
+                config_get pref_uplink "$device" pref_uplink
+                [ -n "$pref_uplink" ] && iwpriv "$phy" pref_uplink "${pref_uplink}"
+
+                config_get fast_lane "$device" fast_lane
+                [ -n "$fast_lane" ] && iwpriv "$phy" fast_lane "${fast_lane}"
+
+                if [ $fast_lane -ne 0 ]; then
+                        iwpriv "$ifname" athnewind 1
+                fi
+
 		local net_cfg bridge
 		net_cfg="$(find_net_config "$vif")"
 		[ -z "$net_cfg" -o "$isolate" = 1 -a "$mode" = "wrap" ] || {
@@ -1691,13 +1701,6 @@ enable_qcawifi() {
 
         config_get CSwOpts "$device" CSwOpts
         [ -n "$CSwOpts" ] && iwpriv "$phy" CSwOpts "${CSwOpts}"
-
-        config_get fast_lane "$device" fast_lane
-        [ -n "$fast_lane" ] && iwpriv "$phy" fast_lane "${fast_lane}"
-
-        if [ $fast_lane -ne 0 ]; then
-            iwpriv "$ifname" athnewind 1
-        fi
 
 	if [ $disable_qrfs_wifi == 1 ] && [ -f "/lib/update_system_params.sh" ]; then
 		. /lib/update_system_params.sh
