@@ -144,27 +144,6 @@ set_default_country() {
 	return 0
 }
 
-is_low_mem_system() {
-	local board_name
-	[ -f /tmp/sysinfo/board_name ] && {
-		board_name=$(cat /tmp/sysinfo/board_name)
-	}
-	memtotal=$(grep MemTotal /proc/meminfo | awk '{print $2}')
-
-	case "$board_name" in
-		ap-dk01.1-c1 | ap-dk01.1-c2 | ap-dk04.1-c1 | ap-dk04.1-c2 | ap-dk04.1-c3)
-			if [ $memtotal -le 131072 ]; then
-				echo "true"
-			else
-				echo "false"
-			fi
-		;;
-
-		*) echo "false"
-		;;
-	esac
-}
-
 config_low_targ_clkspeed() {
         local board_name
         [ -f /tmp/sysinfo/board_name ] && {
@@ -218,13 +197,28 @@ load_qcawifi() {
         local cfg_low_targ_clkspeed
 	local qca_da_needed=0
 	local device
+	local board_name
+	local def_pktlog_support=1
 
-	low_mem_system=$(is_low_mem_system)
-	if [ $low_mem_system = "true" ]; then
-		echo 1 > /proc/net/skb_recycler/max_skbs
-		echo 1 > /proc/net/skb_recycler/max_spare_skbs
-		append umac_args "low_mem_system=1"
-	fi
+	[ -f /tmp/sysinfo/board_name ] && {
+		board_name=$(cat /tmp/sysinfo/board_name)
+	}
+	memtotal=$(grep MemTotal /proc/meminfo | awk '{print $2}')
+
+	case "$board_name" in
+		ap-dk01.1-c1 | ap-dk01.1-c2 | ap-dk04.1-c1 | ap-dk04.1-c2 | ap-dk04.1-c3)
+			if [ $memtotal -le 131072 ]; then
+				echo 1 > /proc/net/skb_recycler/max_skbs
+				echo 1 > /proc/net/skb_recycler/max_spare_skbs
+				append umac_args "low_mem_system=1"
+			fi
+		;;
+		ap152 | ap147 | ap151 | ap135 | ap137)
+			if [ $memtotal -le 66560 ]; then
+				def_pktlog_support=0
+			fi
+		;;
+	esac
 
 	config_get_bool testmode qcawifi testmode
 	[ -n "$testmode" ] && append ol_args "testmode=$testmode"
@@ -345,6 +339,9 @@ load_qcawifi() {
         [ -n "$enable_mesh_peer_cap_update" ] && append umac_args "enable_mesh_peer_cap_update=$enable_mesh_peer_cap_update"
     fi
 
+	config_get enable_pktlog_support qcawifi enable_pktlog_support $def_pktlog_support
+	[ -n "$enable_pktlog_support" ] && append umac_args "enable_pktlog_support=$enable_pktlog_support"
+
 	for mod in $(cat /lib/wifi/qca-wifi-modules); do
 		case ${mod} in
 			umac) [ -d /sys/module/${mod} ] || { \
@@ -374,6 +371,16 @@ load_qcawifi() {
 			};;
 
 			qca_da|ath_dev|hst_tx99|ath_rate_atheros|ath_hal) [ -f /tmp/no_qca_da ] || { \
+				[ -d /sys/module/${mod} ] || { \
+					insmod ${mod} || { \
+						lock -u /var/run/wifilock
+						unload_qcawifi
+						return 1
+					}
+				}
+			};;
+
+			ath_pktlog) [ $enable_pktlog_support -eq 0 ] || { \
 				[ -d /sys/module/${mod} ] || { \
 					insmod ${mod} || { \
 						lock -u /var/run/wifilock
