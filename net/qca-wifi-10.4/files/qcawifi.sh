@@ -297,7 +297,15 @@ load_qcawifi() {
 		append ol_args "nss_wifi_olcfg=$nss_wifi_olcfg"
 	elif [ -f /lib/wifi/wifi_nss_olcfg ]; then
 		nss_wifi_olcfg="$(cat /lib/wifi/wifi_nss_olcfg)"
-		[ $nss_wifi_olcfg != 0 ] && append ol_args "nss_wifi_olcfg=$nss_wifi_olcfg"
+
+		if [ $nss_wifi_olcfg != 0 ]; then
+			if [ -f /lib/wifi/wifi_nss_override ] && [ $(cat /lib/wifi/wifi_nss_override) = 1 ]; then
+				echo "NSS offload disabled due to unsupported config" >&2
+				append ol_args "nss_wifi_olcfg=0"
+			else
+				append ol_args "nss_wifi_olcfg=$nss_wifi_olcfg"
+			fi
+		fi
 	fi
 
 	config_get max_clients qcawifi max_clients
@@ -492,12 +500,62 @@ enable_qcawifi() {
 	local device="$1"
 	local count=0
 	echo "$DRIVERS: enable radio $1" >/dev/console
+	local num_radio_instamode=0
 
 	load_qcawifi
 
 	find_qcawifi_phy "$device" || return 1
-	config_get phy "$device" phy
 
+	if [ ! -f /lib/wifi/wifi_nss_override ]; then
+		if [ -f /lib/wifi/wifi_nss_olcfg ] && [ $(cat /lib/wifi/wifi_nss_olcfg) != 0 ]; then
+			touch /lib/wifi/wifi_nss_override
+			echo 0 > /lib/wifi/wifi_nss_override
+		fi
+	fi
+
+	if [ -f /lib/wifi/wifi_nss_override ]; then
+		cd /sys/class/net
+		for all_device in $(ls -d wifi* 2>&-); do
+			config_get_bool disabled "$all_device" disabled 0
+			[ $disabled = 0 ] || continue
+			config_get vifs "$all_device" vifs
+
+			for vif in $vifs; do
+				config_get mode "$vif" mode
+				if [ $mode = "sta" ]; then
+					num_radio_instamode=$(($num_radio_instamode + 1))
+					break
+				fi
+			done
+			if [ $num_radio_instamode = "0" ]; then
+				break
+			fi
+		done
+
+		nss_override="$(cat /lib/wifi/wifi_nss_override)"
+		if [ $num_radio_instamode = "3" ]; then
+			config_get nss_wifi_olcfg qcawifi nss_wifi_olcfg
+			if [ -n "$nss_wifi_olcfg" ] && [ $nss_wifi_olcfg != 0 ]; then
+				echo " Invalid Configuration: 3 stations in offload not supported"
+				return 1
+			fi
+			if [ $nss_override = "0" ]; then
+				echo 1 > /lib/wifi/wifi_nss_override
+				unload_qcawifi
+				device=$1
+				load_qcawifi
+			fi
+		else
+			if [ $nss_override != "0" ]; then
+				echo 0 > /lib/wifi/wifi_nss_override
+				unload_qcawifi
+				device=$1
+				load_qcawifi
+			fi
+		fi
+	fi
+
+	config_get phy "$device" phy
 	config_get country "$device" country
 	if [ -z "$country" ]; then
 		set_default_country $device || return 1
