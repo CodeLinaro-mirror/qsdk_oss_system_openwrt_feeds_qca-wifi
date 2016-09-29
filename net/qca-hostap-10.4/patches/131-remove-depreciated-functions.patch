@@ -1,163 +1,21 @@
 diff --git a/src/drivers/driver_atheros.c b/src/drivers/driver_atheros.c
-index 6207a93..8218b00 100644
+index 8e5faaf..c83eeba 100644
 --- a/src/drivers/driver_atheros.c
 +++ b/src/drivers/driver_atheros.c
-@@ -699,32 +699,11 @@ atheros_set_opt_ie(void *priv, const u8 *ie, size_t ie_len)
- 	app_ie->app_buflen = ie_len;
- 
- 	app_ie->app_frmtype = IEEE80211_APPIE_FRAME_BEACON;
--
--	/* append WPS IE for Beacon */
--	if (drv->wps_beacon_ie != NULL) {
--		os_memcpy(&(app_ie->app_buf[ie_len]),
--			  wpabuf_head(drv->wps_beacon_ie),
--			  wpabuf_len(drv->wps_beacon_ie));
--		app_ie->app_buflen = ie_len + wpabuf_len(drv->wps_beacon_ie);
--	}
--	wpa_hexdump(MSG_DEBUG, "atheros: SET_APPIEBUF(Beacon)",
--		    app_ie->app_buf, app_ie->app_buflen);
- 	set80211priv(drv, IEEE80211_IOCTL_SET_APPIEBUF, app_ie,
- 		     sizeof(struct ieee80211req_getset_appiebuf) +
- 		     app_ie->app_buflen);
- 
--	/* append WPS IE for Probe Response */
- 	app_ie->app_frmtype = IEEE80211_APPIE_FRAME_PROBE_RESP;
--	if (drv->wps_probe_resp_ie != NULL) {
--		os_memcpy(&(app_ie->app_buf[ie_len]),
--			  wpabuf_head(drv->wps_probe_resp_ie),
--			  wpabuf_len(drv->wps_probe_resp_ie));
--		app_ie->app_buflen = ie_len +
--			wpabuf_len(drv->wps_probe_resp_ie);
--	} else
--		app_ie->app_buflen = ie_len;
--	wpa_hexdump(MSG_DEBUG, "atheros: SET_APPIEBUF(ProbeResp)",
--		    app_ie->app_buf, app_ie->app_buflen);
- 	set80211priv(drv, IEEE80211_IOCTL_SET_APPIEBUF, app_ie,
- 		     sizeof(struct ieee80211req_getset_appiebuf) +
- 		     app_ie->app_buflen);
-@@ -1000,8 +979,8 @@ atheros_set_wps_ie(void *priv, const u8 *ie, size_t len, u32 frametype)
- 
- static int
- atheros_set_ap_wps_ie(void *priv, const struct wpabuf *beacon,
--		      const struct wpabuf *proberesp,
--		      const struct wpabuf *assocresp)
-+		const struct wpabuf *proberesp,
-+		const struct wpabuf *assocresp)
- {
- 	struct atheros_driver_data *drv = priv;
- 
-@@ -1016,16 +995,16 @@ atheros_set_ap_wps_ie(void *priv, const struct wpabuf *beacon,
- 	drv->wps_probe_resp_ie = proberesp ? wpabuf_dup(proberesp) : NULL;
- 
- 	atheros_set_wps_ie(priv, assocresp ? wpabuf_head(assocresp) : NULL,
--			   assocresp ? wpabuf_len(assocresp) : 0,
--			   IEEE80211_APPIE_FRAME_ASSOC_RESP);
-+			assocresp ? wpabuf_len(assocresp) : 0,
-+			IEEE80211_APPIE_FRAME_ASSOC_RESP);
- 	if (atheros_set_wps_ie(priv, beacon ? wpabuf_head(beacon) : NULL,
--			       beacon ? wpabuf_len(beacon) : 0,
--			       IEEE80211_APPIE_FRAME_BEACON))
-+			beacon ? wpabuf_len(beacon) : 0,
-+			IEEE80211_APPIE_FRAME_BEACON))
- 		return -1;
- 	return atheros_set_wps_ie(priv,
--				  proberesp ? wpabuf_head(proberesp) : NULL,
--				  proberesp ? wpabuf_len(proberesp): 0,
--				  IEEE80211_APPIE_FRAME_PROBE_RESP);
-+			proberesp ? wpabuf_head(proberesp) : NULL,
-+			proberesp ? wpabuf_len(proberesp): 0,
-+			IEEE80211_APPIE_FRAME_PROBE_RESP);
- }
- #else /* CONFIG_WPS */
- #define atheros_set_ap_wps_ie NULL
-@@ -1799,6 +1778,7 @@ static int atheros_set_authmode(void *priv, int auth_algs)
- 
- static int atheros_set_ap(void *priv, struct wpa_driver_ap_params *params)
- {
-+	struct wpa_bss_params bss_params;
- 	/*
- 	 * TODO: Use this to replace set_authmode, set_privacy, set_ieee8021x,
- 	 * set_generic_elem, and hapd_set_ssid.
-@@ -1822,25 +1802,51 @@ static int atheros_set_ap(void *priv, struct wpa_driver_ap_params *params)
+@@ -1826,6 +1826,16 @@ static int atheros_set_ap(void *priv, struct wpa_driver_ap_params *params)
  	wpa_hexdump_buf(MSG_DEBUG, "atheros: assocresp_ies",
  			params->assocresp_ies);
  
 +	atheros_set_wps_ie(priv, params->assocresp_ies ? wpabuf_head(params->assocresp_ies) : NULL,
-+			params->assocresp_ies ? wpabuf_len(params->assocresp_ies) : 0,
-+			IEEE80211_APPIE_FRAME_ASSOC_RESP);
++		params->assocresp_ies ? wpabuf_len(params->assocresp_ies) : 0,
++		IEEE80211_APPIE_FRAME_ASSOC_RESP);
 +	atheros_set_wps_ie(priv, params->beacon_ies ? wpabuf_head(params->beacon_ies) : NULL,
-+			params->beacon_ies ? wpabuf_len(params->beacon_ies) : 0,
-+			IEEE80211_APPIE_FRAME_BEACON);
++		params->beacon_ies ? wpabuf_len(params->beacon_ies) : 0,
++		IEEE80211_APPIE_FRAME_BEACON);
 +	atheros_set_wps_ie(priv, params->proberesp_ies ? wpabuf_head(params->proberesp_ies) : NULL,
-+			params->proberesp_ies ? wpabuf_len(params->proberesp_ies): 0,
-+			IEEE80211_APPIE_FRAME_PROBE_RESP);
-+	atheros_set_ssid(priv, params->ssid, params->ssid_len);
-+	os_memset(&bss_params, 0, sizeof(struct wpa_bss_params));
++		params->proberesp_ies ? wpabuf_len(params->proberesp_ies): 0,
++		IEEE80211_APPIE_FRAME_PROBE_RESP);
++
  #if defined(CONFIG_HS20) && (defined(IEEE80211_PARAM_OSEN) || defined(CONFIG_ATHEROS_OSEN))
  	if (params->osen) {
--		struct wpa_bss_params bss_params;
--
--		os_memset(&bss_params, 0, sizeof(struct wpa_bss_params));
- 		bss_params.enabled = 1;
- 		bss_params.wpa = 2;
- 		bss_params.wpa_pairwise = WPA_CIPHER_CCMP;
- 		bss_params.wpa_group = WPA_CIPHER_CCMP;
- 		bss_params.ieee802_1x = 1;
--
--		if (atheros_set_privacy(priv, 1) ||
--		    set80211param(priv, IEEE80211_PARAM_OSEN, 1))
-+		if (atheros_set_privacy(priv, 1) || set80211param(priv, IEEE80211_PARAM_OSEN, 1))
-+		{
- 			return -1;
--
-+		}
- 		return atheros_set_ieee8021x(priv, &bss_params);
-+	} else {
-+#endif /* CONFIG_HS20 && IEEE80211_PARAM_OSEN */
-+		bss_params.enabled = params->privacy;
-+		bss_params.wpa = params->wpa_version;
-+		bss_params.wpa_pairwise = params->pairwise_ciphers;
-+		bss_params.wpa_group = params->group_cipher;
-+		bss_params.ieee802_1x = (params->key_mgmt_suites && WPA_KEY_MGMT_IEEE8021X ) ||
-+					(params->key_mgmt_suites && WPA_KEY_MGMT_IEEE8021X_NO_WPA) ||
-+					(params->key_mgmt_suites && WPA_KEY_MGMT_IEEE8021X_SHA256) ||
-+					(params->key_mgmt_suites && WPA_KEY_MGMT_IEEE8021X_SUITE_B) ||
-+					(params->key_mgmt_suites && WPA_KEY_MGMT_IEEE8021X_SUITE_B_192);
-+		if(atheros_set_privacy(priv, params->privacy))
-+		{
-+			return -1;
-+		}
-+		if(params->privacy)
-+		{
-+			return atheros_set_ieee8021x(priv, &bss_params);
-+		}
-+#if defined(CONFIG_HS20) && (defined(IEEE80211_PARAM_OSEN) || defined(CONFIG_ATHEROS_OSEN))
- 	}
- #endif /* CONFIG_HS20 && IEEE80211_PARAM_OSEN */
--
- 	return 0;
- }
- 
-@@ -2135,8 +2141,6 @@ const struct wpa_driver_ops wpa_driver_atheros_ops = {
- 	.name			= "atheros",
- 	.hapd_init		= atheros_init,
- 	.hapd_deinit		= atheros_deinit,
--	.set_ieee8021x		= atheros_set_ieee8021x,
--	.set_privacy		= atheros_set_privacy,
- 	.set_key		= atheros_set_key,
- 	.get_seqnum		= atheros_get_seqnum,
- 	.flush			= atheros_flush,
-@@ -2146,13 +2150,10 @@ const struct wpa_driver_ops wpa_driver_atheros_ops = {
- 	.hapd_send_eapol	= atheros_send_eapol,
- 	.sta_disassoc		= atheros_sta_disassoc,
- 	.sta_deauth		= atheros_sta_deauth,
--	.hapd_set_ssid		= atheros_set_ssid,
- 	.hapd_get_ssid		= atheros_get_ssid,
- 	.set_countermeasures	= atheros_set_countermeasures,
- 	.sta_clear_stats	= atheros_sta_clear_stats,
- 	.commit			= atheros_commit,
--	.set_ap_wps_ie		= atheros_set_ap_wps_ie,
--	.set_authmode		= atheros_set_authmode,
- 	.set_ap			= atheros_set_ap,
- #if defined(CONFIG_IEEE80211R) || defined(CONFIG_IEEE80211W)
- 	.sta_assoc              = atheros_sta_assoc,
+ 		struct wpa_bss_params bss_params;
