@@ -556,6 +556,10 @@ enable_qcawifi() {
 	fi
 
 	config_get phy "$device" phy
+
+	config_get agileMode "$device" agileMode
+	[ -n "$agileMode" ] && iwpriv "$phy" agileMode "$agileMode"
+
 	config_get country "$device" country
 	if [ -z "$country" ]; then
 		set_default_country $device || return 1
