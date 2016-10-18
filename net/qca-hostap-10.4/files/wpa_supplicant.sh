@@ -234,7 +234,10 @@ wpa_supplicant_setup_vif() {
 
 	if [ $qwrap_enable -ne 0 ]; then
 		ctrl_interface="/var/run/wpa_supplicant"
-		echo -e "/var/run/wpa_supplicant-$ifname.conf \c\h" >> /tmp/qwrap_conf_filename-$ifname.conf
+		if [ -f "/tmp/qwrap_conf_filename-$ifname.conf" ]; then
+			rm -rf /tmp/qwrap_conf_filename-$ifname.conf
+		fi
+		echo -e "/var/run/wpa_supplicant-$ifname.conf \c\h" > /tmp/qwrap_conf_filename-$ifname.conf
 		wait_for_wrap="-W"
 	fi
 
