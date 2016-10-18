@@ -326,11 +326,11 @@ load_qcawifi() {
 		if [ "$nss_wifi_olnum" == "2" ]; then
 		    sysctl -w dev.nss.n2hcfg.extra_pbuf_core0=5939200 >/dev/null 2>/dev/null
 		    sysctl -w dev.nss.n2hcfg.n2h_high_water_core0=59392 >/dev/null 2>/dev/null
-		    sysctl -w dev.nss.n2hcfg.n2h_wifi_pool_buf=36608 >/dev/null 2>/dev/null
+		    sysctl -w dev.nss.n2hcfg.n2h_wifi_pool_buf=35584 >/dev/null 2>/dev/null
 		else
 		    sysctl -w dev.nss.n2hcfg.extra_pbuf_core0=4096000 >/dev/null 2>/dev/null
 		    sysctl -w dev.nss.n2hcfg.n2h_high_water_core0=43008 >/dev/null 2>/dev/null
-		    sysctl -w dev.nss.n2hcfg.n2h_wifi_pool_buf=20224 >/dev/null 2>/dev/null
+		    sysctl -w dev.nss.n2hcfg.n2h_wifi_pool_buf=19200 >/dev/null 2>/dev/null
 		fi
 	fi
 
@@ -729,6 +729,10 @@ enable_qcawifi() {
 	config_get dscp_tid_map "$device" dscp_tid_map
 	[ -n "$dscp_tid_map" ] && iwpriv "$phy" set_dscp_tid_map $dscp_tid_map
 
+        #Default enable IGMP overide & TID=6
+	iwpriv "$phy" sIgmpDscpOvrid 1
+	iwpriv "$phy" sIgmpDscpTidMap 6
+
 	config_get_bool igmp_dscp_ovride "$device" igmp_dscp_ovride
 	[ -n "$igmp_dscp_ovride" ] && iwpriv "$phy" sIgmpDscpOvrid "$igmp_dscp_ovride"
 
@@ -868,7 +872,7 @@ enable_qcawifi() {
 			config_get hwmode "$device" hwmode auto
 			case "$hwmode" in
 				*ng)
-					iwpriv "$phy" fc_buf0_max 4096
+					iwpriv "$phy" fc_buf0_max 5120
 					iwpriv "$phy" fc_buf1_max 8192
 					iwpriv "$phy" fc_buf2_max 12288
 					iwpriv "$phy" fc_buf3_max 16384
@@ -880,7 +884,7 @@ enable_qcawifi() {
 					iwpriv "$phy" fc_buf3_max 32768
 					;;
 				*)
-					iwpriv "$phy" fc_buf0_max 4096
+					iwpriv "$phy" fc_buf0_max 5120
 					iwpriv "$phy" fc_buf1_max 8192
 					iwpriv "$phy" fc_buf2_max 12288
 					iwpriv "$phy" fc_buf3_max 16384
