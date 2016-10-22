@@ -557,8 +557,8 @@ enable_qcawifi() {
 
 	config_get phy "$device" phy
 
-	config_get agileMode "$device" agileMode
-	[ -n "$agileMode" ] && iwpriv "$phy" agileMode "$agileMode"
+	config_get preCACEn "$device" preCACEn
+	[ -n "$preCACEn" ] && iwpriv "$phy" preCACEn "$preCACEn"
 
 	config_get country "$device" country
 	if [ -z "$country" ]; then
