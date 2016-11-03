@@ -1769,11 +1769,14 @@ enable_qcawifi() {
 			enable_rps $ifname
 		fi
 
+		config_get macaddr "$device" macaddr
+		[ -n "$macaddr" ] && iwpriv "$phy" setHwaddr "$macaddr"
+
                 if [ "$backhaul" -eq 1 ]
                 then
-                        echo " $mode $ifname $phy" >> /var/run/son.conf
+                        echo " $mode $ifname $phy $macaddr" >> /var/run/son.conf
                 else
-                        echo " nbh_$mode $ifname $phy" >> /var/run/son.conf
+                        echo " nbh_$mode $ifname $phy $macaddr" >> /var/run/son.conf
                 fi
 
 	done
