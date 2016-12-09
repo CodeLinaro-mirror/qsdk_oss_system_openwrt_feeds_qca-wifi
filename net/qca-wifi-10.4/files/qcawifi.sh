@@ -883,6 +883,15 @@ enable_qcawifi() {
         config_get no_vlan "$device" no_vlan
         [ -n "$no_vlan" ] && iwpriv "$phy" no_vlan "${no_vlan}"
 
+        config_get btcoex_wl_pri "$device" btcoex_wl_pri
+        [ -n "$btcoex_wl_pri" ] && iwpriv "$phy" btcoex_wl_pri "${btcoex_wl_pri}"
+
+        config_get btcoex_enable "$device" btcoex_enable
+        [ -n "$btcoex_enable" ] && iwpriv "$phy" btcoex_enable "${btcoex_enable}"
+
+        config_get btcoex_dc "$device" btcoex_dc
+        [ -n "$btcoex_dc" ] && iwpriv "$phy" btcoex_dc "${btcoex_dc}"
+
         config_get discon_time qcawifi discon_time 10
         [ -n "$discon_time" ] && iwpriv "$phy" discon_time "${discon_time}"
 
